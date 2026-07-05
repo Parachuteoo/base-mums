@@ -1,0 +1,32 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: base-auth
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**, /api/admin/**
+        - id: exhibition-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/exhibition/**
+        - id: reservation-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/timeslot/**, /api/ticket-price/**, /api/reservation/**
+        - id: ticketing-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/payment/**, /api/ticket/**
+        - id: verification-service
+          uri: http://localhost:8085
+          predicates:
+            - Path=/api/verify/**, /api/qrcode/**
+        - id: guide-service
+          uri: http://localhost:8086
+          predicates:
+            - Path=/api/guide/**, /api/guide-schedule/**, /api/guide-appointment/**, /api/guide-review/**
+        - id: member-service
+          uri: http://localhost:8087
+          predicates:
+            - Path=/api/member/**, /api/coupon/**

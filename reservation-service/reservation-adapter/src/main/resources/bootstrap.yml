@@ -1,0 +1,26 @@
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  port: ${RESERVATION_SERVICE_PORT:8083}
+
+spring:
+  application:
+    name: reservation-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        namespace: ${NACOS_NAMESPACE:mums-dev}
+        group: DEFAULT_GROUP
+        enabled: false
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        namespace: ${NACOS_NAMESPACE:mums-dev}
+        group: DEFAULT_GROUP
+        file-extension: yaml
+        enabled: false

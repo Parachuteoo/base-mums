@@ -1,0 +1,26 @@
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  port: ${EXHIBITION_SERVICE_PORT:8082}
+
+spring:
+  application:
+    name: exhibition-service
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  cloud:
+    nacos:
+      discovery:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        namespace: ${NACOS_NAMESPACE:mums-dev}
+        group: DEFAULT_GROUP
+        enabled: false
+      config:
+        server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
+        namespace: ${NACOS_NAMESPACE:mums-dev}
+        group: DEFAULT_GROUP
+        file-extension: yaml
+        enabled: false
