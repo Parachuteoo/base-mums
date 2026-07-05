@@ -22,6 +22,7 @@ interface MenuItem {
   key: string
   icon: React.ReactNode
   label: string
+  children?: MenuItem[]
 }
 
 const menuItems: MenuItem[] = [
@@ -102,7 +103,7 @@ export default function MainLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
-          items={menuItems}
+          items={menuItems as any}
           onClick={({ key }) => navigate(key)}
         />
       </Sider>

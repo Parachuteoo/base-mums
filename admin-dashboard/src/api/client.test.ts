@@ -25,10 +25,9 @@ describe('API Client', () => {
     expect(localStorage.getItem('access_token')).toBeNull()
   })
 
-  it('should attach Authorization header when token exists', async () => {
-    setToken('test-token')
-    const config = api.interceptors.request.handlers[0]
-    // Verify interceptor is registered
-    expect(api.interceptors.request.handlers.length).toBeGreaterThan(0)
+  it('should register request interceptor', async () => {
+    // Verify interceptors are registered
+    expect(api.interceptors.request.handlers?.length ?? 0).toBeGreaterThan(0)
+    expect(api.interceptors.response.handlers?.length ?? 0).toBeGreaterThan(0)
   })
 })
