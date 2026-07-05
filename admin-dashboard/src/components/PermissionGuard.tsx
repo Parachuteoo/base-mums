@@ -17,7 +17,6 @@ const PermissionGuard: React.FC<Props> = ({ permission, children }) => {
   // ADMIN 角色拥有所有权限
   if (roles.includes('ADMIN')) return <>{children}</>
 
-  // 无权限跳 /403
   if (permission && !roles.includes(permission)) {
     return <Navigate to="/403" replace />
   }

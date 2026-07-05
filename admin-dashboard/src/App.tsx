@@ -1,14 +1,9 @@
-import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import { RouterProvider } from 'react-router-dom'
 import { ConfigProvider } from 'antd'
 import zhCN from 'antd/locale/zh_CN'
 import { router as appRouter } from '@/router'
 
-interface AppProps {
-  router?: ReturnType<typeof createBrowserRouter>
-}
-
-export default function App({ router }: AppProps) {
-  const r = router ?? appRouter
+export default function App() {
   return (
     <ConfigProvider
       locale={zhCN}
@@ -19,7 +14,7 @@ export default function App({ router }: AppProps) {
         },
       }}
     >
-      <RouterProvider router={r} />
+      <RouterProvider router={appRouter} />
     </ConfigProvider>
   )
 }
