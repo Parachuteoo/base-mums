@@ -11,6 +11,12 @@ import {
   DollarOutlined,
   ShoppingCartOutlined,
   QrcodeOutlined,
+  FundOutlined,
+  CustomerServiceOutlined,
+  IdcardOutlined,
+  GiftOutlined,
+  FileOutlined,
+  BellOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   LogoutOutlined,
@@ -38,6 +44,12 @@ const menuItems: MenuItem[] = [
   { key: '/orders', icon: <ShoppingCartOutlined />, label: '订单管理' },
   { key: '/tickets', icon: <QrcodeOutlined />, label: '门票查询' },
   { key: '/verify', icon: <SafetyCertificateOutlined />, label: '核销记录' },
+  { key: '/dashboard-v2', icon: <FundOutlined />, label: '数据大屏' },
+  { key: '/guides', icon: <CustomerServiceOutlined />, label: '讲解员管理' },
+  { key: '/members', icon: <IdcardOutlined />, label: '会员管理' },
+  { key: '/coupons', icon: <GiftOutlined />, label: '优惠券管理' },
+  { key: '/files', icon: <FileOutlined />, label: '文件管理' },
+  { key: '/notifications', icon: <BellOutlined />, label: '通知中心' },
 ]
 
 export default function MainLayout() {

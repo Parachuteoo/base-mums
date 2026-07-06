@@ -14,6 +14,12 @@ const ForbiddenPage = lazy(() => import('@/pages/forbidden/ForbiddenPage'))
 const OrderListPage = lazy(() => import('@/pages/orders/OrderListPage'))
 const TicketQueryPage = lazy(() => import('@/pages/tickets/TicketQueryPage'))
 const VerifyRecordPage = lazy(() => import('@/pages/verify/VerifyRecordPage'))
+const DashboardV2Page = lazy(() => import('@/pages/dashboardV2/DashboardV2Page'))
+const GuidePage = lazy(() => import('@/pages/guides/GuidePage'))
+const MemberPage = lazy(() => import('@/pages/members/MemberPage'))
+const CouponPage = lazy(() => import('@/pages/coupons/CouponPage'))
+const FilePage = lazy(() => import('@/pages/files/FilePage'))
+const NotificationPage = lazy(() => import('@/pages/notifications/NotificationPage'))
 
 function Loading() {
   return <div style={{ padding: 24, textAlign: 'center' }}>加载中...</div>
@@ -87,6 +93,30 @@ const routes: RouteObject[] = [
   {
     path: '/verify',
     element: wrap('verify:list', <VerifyRecordPage />),
+  },
+  {
+    path: '/dashboard-v2',
+    element: wrap('report:view', <DashboardV2Page />),
+  },
+  {
+    path: '/guides',
+    element: wrap('guide:add', <GuidePage />),
+  },
+  {
+    path: '/members',
+    element: wrap('member:list', <MemberPage />),
+  },
+  {
+    path: '/coupons',
+    element: wrap('coupon:manage', <CouponPage />),
+  },
+  {
+    path: '/files',
+    element: <Suspense fallback={<Loading />}><FilePage /></Suspense>,
+  },
+  {
+    path: '/notifications',
+    element: <Suspense fallback={<Loading />}><NotificationPage /></Suspense>,
   },
 ]
 
