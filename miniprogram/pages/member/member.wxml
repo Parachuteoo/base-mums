@@ -1,0 +1,53 @@
+<view class="page">
+  <!-- Member Info Card -->
+  <view class="member-card" wx:if="{{memberInfo}}">
+    <view class="level-badge" style="background: {{levelColors[memberInfo.level]}}">
+      <text class="level-text">{{memberInfo.level}}</text>
+    </view>
+    <view class="member-details">
+      <view class="detail-row">
+        <text class="detail-label">会员卡号</text>
+        <text class="detail-value">{{memberInfo.member_card_no}}</text>
+      </view>
+      <view class="points-row">
+        <view class="point-item">
+          <text class="point-num">{{memberInfo.total_points}}</text>
+          <text class="point-label">累计积分</text>
+        </view>
+        <view class="point-divider"></view>
+        <view class="point-item">
+          <text class="point-num">{{memberInfo.available_points}}</text>
+          <text class="point-label">可用积分</text>
+        </view>
+      </view>
+    </view>
+  </view>
+  <view class="member-card skeleton" wx:else>
+    <text class="skeleton-text">加载中...</text>
+  </view>
+
+  <!-- Actions -->
+  <view class="actions">
+    <button class="action-btn" bindtap="onShowRecords">积分流水</button>
+  </view>
+
+  <!-- Point Records -->
+  <view class="records-section" wx:if="{{showRecords && records.length > 0}}">
+    <view class="section-title">积分流水</view>
+    <view class="record-card" wx:for="{{records}}" wx:key="id">
+      <view class="record-left">
+        <text class="record-desc">{{item.description}}</text>
+        <text class="record-time">{{item.create_time}}</text>
+      </view>
+      <view class="record-right">
+        <text class="record-points" style="color: {{item.points > 0 ? '#52c41a' : '#ff4d4f'}}">
+          {{item.points > 0 ? '+' : ''}}{{item.points}}
+        </text>
+      </view>
+    </view>
+  </view>
+  <view class="records-section" wx:elif="{{showRecords && records.length === 0}}">
+    <view class="section-title">积分流水</view>
+    <text class="no-records">暂无流水记录</text>
+  </view>
+</view>

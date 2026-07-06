@@ -1,0 +1,178 @@
+.page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding: 20rpx;
+}
+
+/* Member Card */
+.member-card {
+  background: linear-gradient(135deg, #8B0000, #cc0000);
+  border-radius: 20rpx;
+  padding: 40rpx 30rpx;
+  display: flex;
+  align-items: center;
+  gap: 30rpx;
+  box-shadow: 0 4rpx 16rpx rgba(139, 0, 0, 0.3);
+}
+
+.level-badge {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.level-text {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 2rpx;
+}
+
+.member-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.detail-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.detail-value {
+  font-size: 26rpx;
+  color: #fff;
+  font-weight: 500;
+}
+
+.points-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 12rpx;
+  padding: 16rpx 0;
+}
+
+.point-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+
+.point-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #fff;
+}
+
+.point-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.point-divider {
+  width: 2rpx;
+  height: 48rpx;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Skeleton */
+.skeleton {
+  justify-content: center;
+  padding: 60rpx;
+}
+
+.skeleton-text {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 28rpx;
+}
+
+/* Actions */
+.actions {
+  margin: 24rpx 0;
+}
+
+.action-btn {
+  background: #fff;
+  color: #8B0000;
+  font-size: 28rpx;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid #8B0000;
+  text-align: center;
+}
+
+/* Records Section */
+.records-section {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+  padding-bottom: 12rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.record-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.record-card:last-child {
+  border-bottom: none;
+}
+
+.record-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.record-desc {
+  font-size: 26rpx;
+  color: #333;
+}
+
+.record-time {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.record-right {
+  text-align: right;
+}
+
+.record-points {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.no-records {
+  display: block;
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+  color: #999;
+}

@@ -1,0 +1,47 @@
+<view class="container">
+  <view class="header">
+    <text class="title">展览列表</text>
+    <text class="subtitle">发现精彩展览，开启文化之旅</text>
+  </view>
+
+  <view class="exhibition-grid">
+    <view
+      class="exhibition-card"
+      wx:for="{{ exhibitions }}"
+      wx:key="id"
+      data-id="{{ item.id }}"
+      bindtap="goToDetail"
+    >
+      <view class="card-image">
+        <image
+          wx:if="{{ item.poster_url }}"
+          src="{{ item.poster_url }}"
+          mode="aspectFill"
+          class="poster"
+        />
+        <view wx:else class="poster-placeholder">
+          <text class="placeholder-icon">🏛️</text>
+          <text class="placeholder-text">{{ item.exhibition_name }}</text>
+        </view>
+      </view>
+      <view class="card-body">
+        <text class="card-title">{{ item.exhibition_name }}</text>
+        <text class="card-date">{{ item.start_date }} ~ {{ item.end_date }}</text>
+        <view class="card-footer">
+          <text class="card-venue" wx:if="{{ item.venue }}">{{ item.venue }}</text>
+          <text class="card-status {{ item.status === 1 ? 'active' : '' }}">
+            {{ item.status === 1 ? '进行中' : item.status === 2 ? '已结束' : '即将开始' }}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{ !loading && exhibitions.length === 0 }}">
+    <text>暂无展览信息</text>
+  </view>
+
+  <view class="loading" wx:if="{{ loading }}">
+    <text>加载中...</text>
+  </view>
+</view>
