@@ -95,6 +95,7 @@ admin-dashboard/
 ### Task 1: 项目脚手架
 
 **Files:**
+
 - Create: `../admin-dashboard/package.json`
 - Create: `../admin-dashboard/tsconfig.json`
 - Create: `../admin-dashboard/tsconfig.node.json`
@@ -105,9 +106,10 @@ admin-dashboard/
 - Create: `../admin-dashboard/src/vite-env.d.ts`
 
 **Interfaces:**
+
 - Produces: Vite + React + TypeScript 可运行的空项目，`npm run dev` 显示空白页
 
-- [ ] **Step 1: 创建 package.json**
+- [ ]  **Step 1: 创建 package.json**
 
 ```json
 {
@@ -149,7 +151,7 @@ admin-dashboard/
 }
 ```
 
-- [ ] **Step 2: 创建 tsconfig.json**
+- [ ]  **Step 2: 创建 tsconfig.json**
 
 ```json
 {
@@ -178,7 +180,7 @@ admin-dashboard/
 }
 ```
 
-- [ ] **Step 3: 创建 tsconfig.node.json**
+- [ ]  **Step 3: 创建 tsconfig.node.json**
 
 ```json
 {
@@ -198,7 +200,7 @@ admin-dashboard/
 }
 ```
 
-- [ ] **Step 4: 创建 vite.config.ts**
+- [ ]  **Step 4: 创建 vite.config.ts**
 
 ```typescript
 import { defineConfig } from 'vite'
@@ -218,7 +220,7 @@ export default defineConfig({
 })
 ```
 
-- [ ] **Step 5: 创建 vitest.config.ts**
+- [ ]  **Step 5: 创建 vitest.config.ts**
 
 ```typescript
 import { defineConfig } from 'vitest/config'
@@ -240,7 +242,7 @@ export default defineConfig({
 })
 ```
 
-- [ ] **Step 6: 创建 index.html**
+- [ ]  **Step 6: 创建 index.html**
 
 ```html
 <!DOCTYPE html>
@@ -257,13 +259,13 @@ export default defineConfig({
 </html>
 ```
 
-- [ ] **Step 7: 创建 src/vite-env.d.ts**
+- [ ]  **Step 7: 创建 src/vite-env.d.ts**
 
 ```typescript
 /// <reference types="vite/client" />
 ```
 
-- [ ] **Step 8: 创建 src/main.tsx**
+- [ ]  **Step 8: 创建 src/main.tsx**
 
 ```typescript
 import React from 'react'
@@ -277,22 +279,25 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 )
 ```
 
-- [ ] **Step 9: 安装依赖**
+- [ ]  **Step 9: 安装依赖**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npm install
 ```
 
-- [ ] **Step 10: 验证项目可启动**
+- [ ]  **Step 10: 验证项目可启动**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npx vite build --logLevel error
 ```
+
 Expected: 无报错，dist/ 目录生成
 
-- [ ] **Step 11: Commit**
+- [ ]  **Step 11: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/ && git commit -m "feat: scaffold admin-dashboard with Vite + React + TS"
@@ -303,6 +308,7 @@ cd .. && git add admin-dashboard/ && git commit -m "feat: scaffold admin-dashboa
 ### Task 2: TypeScript 类型定义
 
 **Files:**
+
 - Create: `../admin-dashboard/src/types/api.ts`
 - Create: `../admin-dashboard/src/types/user.ts`
 - Create: `../admin-dashboard/src/types/role.ts`
@@ -312,10 +318,11 @@ cd .. && git add admin-dashboard/ && git commit -m "feat: scaffold admin-dashboa
 - Create: `../admin-dashboard/src/types/ticketPrice.ts`
 
 **Interfaces:**
+
 - Consumes: 无
 - Produces: `ApiResponse<T>`, `PageResult<T>`, `User`, `UserQuery`, `CreateUserRequest`, `UpdateUserRequest`, `AssignRolesRequest`, `ResetPasswordRequest`, `Role`, `RoleQuery`, `CreateRoleRequest`, `UpdateRoleRequest`, `AssignPermissionsRequest`, `Permission`, `CreatePermissionRequest`, `UpdatePermissionRequest`, `Exhibition`, `ExhibitionQuery`, `CreateExhibitionRequest`, `UpdateExhibitionRequest`, `TimeSlot`, `CreateTimeslotRequest`, `TicketPriceConfig`, `CreateTicketPriceRequest`
 
-- [ ] **Step 1: 创建 src/types/api.ts**
+- [ ]  **Step 1: 创建 src/types/api.ts**
 
 ```typescript
 export interface ApiResponse<T> {
@@ -348,7 +355,7 @@ export interface LoginResponse {
 }
 ```
 
-- [ ] **Step 2: 创建 src/types/user.ts**
+- [ ]  **Step 2: 创建 src/types/user.ts**
 
 ```typescript
 export interface User {
@@ -394,7 +401,7 @@ export interface ResetPasswordRequest {
 }
 ```
 
-- [ ] **Step 3: 创建 src/types/role.ts**
+- [ ]  **Step 3: 创建 src/types/role.ts**
 
 ```typescript
 export interface Role {
@@ -430,7 +437,7 @@ export interface AssignPermissionsRequest {
 }
 ```
 
-- [ ] **Step 4: 创建 src/types/permission.ts**
+- [ ]  **Step 4: 创建 src/types/permission.ts**
 
 ```typescript
 export interface Permission {
@@ -458,7 +465,7 @@ export interface UpdatePermissionRequest {
 }
 ```
 
-- [ ] **Step 5: 创建 src/types/exhibition.ts**
+- [ ]  **Step 5: 创建 src/types/exhibition.ts**
 
 ```typescript
 export interface Exhibition {
@@ -504,7 +511,7 @@ export interface UpdateExhibitionRequest {
 }
 ```
 
-- [ ] **Step 6: 创建 src/types/timeslot.ts**
+- [ ]  **Step 6: 创建 src/types/timeslot.ts**
 
 ```typescript
 export interface TimeSlot {
@@ -532,7 +539,7 @@ export interface TimeSlotCapacity {
 }
 ```
 
-- [ ] **Step 7: 创建 src/types/ticketPrice.ts**
+- [ ]  **Step 7: 创建 src/types/ticketPrice.ts**
 
 ```typescript
 export type TicketType = 'FREE' | 'ADULT' | 'CHILD' | 'STUDENT' | 'SENIOR'
@@ -553,15 +560,17 @@ export interface CreateTicketPriceRequest {
 }
 ```
 
-- [ ] **Step 8: 验证 TypeScript 编译**
+- [ ]  **Step 8: 验证 TypeScript 编译**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npx tsc --noEmit
 ```
+
 Expected: 无报错
 
-- [ ] **Step 9: Commit**
+- [ ]  **Step 9: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/types/ && git commit -m "feat: add TypeScript type definitions for all API entities"
@@ -572,13 +581,15 @@ cd .. && git add admin-dashboard/src/types/ && git commit -m "feat: add TypeScri
 ### Task 3: Axios 客户端封装 + Token 管理
 
 **Files:**
+
 - Create: `../admin-dashboard/src/api/client.ts`
 
 **Interfaces:**
+
 - Consumes: `ApiResponse<T>` from Task 2
 - Produces: `api` (AxiosInstance), `setToken(token:string)`, `clearToken()`, `getToken()`
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/api/client.test.ts`:
 
@@ -619,15 +630,17 @@ describe('API Client', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/client.test.ts
 ```
+
 Expected: FAIL — 文件不存在
 
-- [ ] **Step 3: 创建 src/api/client.ts**
+- [ ]  **Step 3: 创建 src/api/client.ts**
 
 ```typescript
 import axios from 'axios'
@@ -732,15 +745,17 @@ export function clearToken(): void {
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/client.test.ts
 ```
+
 Expected: PASS — 所有测试通过
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/api/client.ts admin-dashboard/src/api/client.test.ts && git commit -m "feat: add Axios client with token interceptor and auto-refresh"
@@ -751,13 +766,15 @@ cd .. && git add admin-dashboard/src/api/client.ts admin-dashboard/src/api/clien
 ### Task 4: Auth API 层
 
 **Files:**
+
 - Create: `../admin-dashboard/src/api/auth.ts`
 
 **Interfaces:**
+
 - Consumes: `api`, `setToken`, `clearToken` from Task 3; `ApiResponse`, `LoginResponse` from Task 2
 - Produces: `login(username, password)`, `logout()`, `refreshToken()`, `getCurrentUser()`
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/api/auth.test.ts`:
 
@@ -806,15 +823,17 @@ describe('Auth API', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/auth.test.ts
 ```
+
 Expected: FAIL — 文件不存在
 
-- [ ] **Step 3: 创建 src/api/auth.ts**
+- [ ]  **Step 3: 创建 src/api/auth.ts**
 
 ```typescript
 import { api, setToken, clearToken } from './client'
@@ -855,15 +874,17 @@ export async function getCurrentUser(): Promise<ApiResponse<User>> {
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 Run:
+
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/auth.test.ts
 ```
+
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/api/auth.ts admin-dashboard/src/api/auth.test.ts && git commit -m "feat: add Auth API layer (login/logout/refresh/me)"
@@ -874,13 +895,15 @@ cd .. && git add admin-dashboard/src/api/auth.ts admin-dashboard/src/api/auth.te
 ### Task 5: Users API 层
 
 **Files:**
+
 - Create: `../admin-dashboard/src/api/users.ts`
 
 **Interfaces:**
+
 - Consumes: `api` from Task 3; types from Task 2
 - Produces: `getUsers(query)`, `createUser(data)`, `updateUser(id, data)`, `deleteUser(id)`, `getUserRoles(id)`, `assignUserRoles(id, data)`, `resetUserPassword(id, data)`
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/api/users.test.ts`:
 
@@ -936,13 +959,13 @@ describe('Users API', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/users.test.ts
 ```
 
-- [ ] **Step 3: 创建 src/api/users.ts**
+- [ ]  **Step 3: 创建 src/api/users.ts**
 
 ```typescript
 import { api } from './client'
@@ -999,13 +1022,13 @@ export async function resetUserPassword(
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/users.test.ts
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/api/users.ts admin-dashboard/src/api/users.test.ts && git commit -m "feat: add Users API layer"
@@ -1016,13 +1039,15 @@ cd .. && git add admin-dashboard/src/api/users.ts admin-dashboard/src/api/users.
 ### Task 6: Roles API 层
 
 **Files:**
+
 - Create: `../admin-dashboard/src/api/roles.ts`
 
 **Interfaces:**
+
 - Consumes: `api` from Task 3; types from Task 2
 - Produces: `getRoles(query)`, `getAllRoles()`, `createRole(data)`, `updateRole(id, data)`, `deleteRole(id)`, `getRolePermissions(id)`, `assignRolePermissions(id, data)`
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/api/roles.test.ts`:
 
@@ -1058,13 +1083,13 @@ describe('Roles API', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/roles.test.ts
 ```
 
-- [ ] **Step 3: 创建 src/api/roles.ts**
+- [ ]  **Step 3: 创建 src/api/roles.ts**
 
 ```typescript
 import { api } from './client'
@@ -1117,13 +1142,13 @@ export async function assignRolePermissions(
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/api/roles.test.ts
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/api/roles.ts admin-dashboard/src/api/roles.test.ts && git commit -m "feat: add Roles API layer"
@@ -1134,16 +1159,18 @@ cd .. && git add admin-dashboard/src/api/roles.ts admin-dashboard/src/api/roles.
 ### Task 7: Permissions + Exhibitions + Timeslots + TicketPrices API 层
 
 **Files:**
+
 - Create: `../admin-dashboard/src/api/permissions.ts`
 - Create: `../admin-dashboard/src/api/exhibitions.ts`
 - Create: `../admin-dashboard/src/api/timeslots.ts`
 - Create: `../admin-dashboard/src/api/ticketPrices.ts`
 
 **Interfaces:**
+
 - Consumes: `api` from Task 3; types from Task 2
 - Produces: Full CRUD functions for each module
 
-- [ ] **Step 1: 创建四个 API 文件**
+- [ ]  **Step 1: 创建四个 API 文件**
 
 Create `../admin-dashboard/src/api/permissions.ts`:
 
@@ -1326,13 +1353,13 @@ export async function createTicketPrice(
 }
 ```
 
-- [ ] **Step 2: 验证编译通过**
+- [ ]  **Step 2: 验证编译通过**
 
 ```bash
 cd ../admin-dashboard && npx tsc --noEmit
 ```
 
-- [ ] **Step 3: Commit**
+- [ ]  **Step 3: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/api/permissions.ts admin-dashboard/src/api/exhibitions.ts admin-dashboard/src/api/timeslots.ts admin-dashboard/src/api/ticketPrices.ts && git commit -m "feat: add Permissions, Exhibitions, Timeslots, TicketPrices API layers"
@@ -1343,14 +1370,16 @@ cd .. && git add admin-dashboard/src/api/permissions.ts admin-dashboard/src/api/
 ### Task 8: Zustand 状态管理
 
 **Files:**
+
 - Create: `../admin-dashboard/src/store/authStore.ts`
 - Create: `../admin-dashboard/src/store/appStore.ts`
 
 **Interfaces:**
+
 - Consumes: `LoginResponse` from Task 2
 - Produces: `useAuthStore` (user, token, roles, login, logout), `useAppStore` (sidebarCollapsed, toggleSidebar)
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/store/authStore.test.ts`:
 
@@ -1402,13 +1431,13 @@ describe('authStore', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/store/authStore.test.ts
 ```
 
-- [ ] **Step 3: 创建 src/store/authStore.ts**
+- [ ]  **Step 3: 创建 src/store/authStore.ts**
 
 ```typescript
 import { create } from 'zustand'
@@ -1456,13 +1485,13 @@ export const useAppStore = create<AppState>((set) => ({
 }))
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/store/authStore.test.ts
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/store/ && git commit -m "feat: add Zustand stores (auth + app)"
@@ -1473,16 +1502,18 @@ cd .. && git add admin-dashboard/src/store/ && git commit -m "feat: add Zustand 
 ### Task 9: 路由配置 + 权限守卫
 
 **Files:**
+
 - Create: `../admin-dashboard/src/router/index.tsx`
 - Create: `../admin-dashboard/src/components/PermissionGuard.tsx`
 - Create: `../admin-dashboard/src/App.tsx`
 - Create: `../admin-dashboard/src/App.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `useAuthStore` from Task 8
 - Produces: 路由树，未登录跳 /login，无权限跳 /403
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/App.test.tsx`:
 
@@ -1507,13 +1538,13 @@ describe('App', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/App.test.tsx
 ```
 
-- [ ] **Step 3: 创建组件**
+- [ ]  **Step 3: 创建组件**
 
 Create `../admin-dashboard/src/components/PermissionGuard.tsx`:
 
@@ -1649,13 +1680,13 @@ export default function App() {
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/App.test.tsx
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/router/ admin-dashboard/src/components/PermissionGuard.tsx admin-dashboard/src/App.tsx admin-dashboard/src/App.test.tsx && git commit -m "feat: add router config, permission guard, and App entry"
@@ -1666,13 +1697,15 @@ cd .. && git add admin-dashboard/src/router/ admin-dashboard/src/components/Perm
 ### Task 10: 主布局组件 MainLayout
 
 **Files:**
+
 - Create: `../admin-dashboard/src/components/MainLayout.tsx`
 
 **Interfaces:**
+
 - Consumes: `useAuthStore`, `useAppStore` from Task 8; `logout` from Task 4; `getToken` from Task 3
 - Produces: 顶栏 + 深色侧边栏 + Outlet 内容区
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/components/MainLayout.test.tsx`:
 
@@ -1720,13 +1753,13 @@ describe('MainLayout', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/components/MainLayout.test.tsx
 ```
 
-- [ ] **Step 3: 创建 src/components/MainLayout.tsx**
+- [ ]  **Step 3: 创建 src/components/MainLayout.tsx**
 
 ```typescript
 import { useState } from 'react'
@@ -1869,13 +1902,13 @@ export default function MainLayout() {
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/components/MainLayout.test.tsx
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/components/MainLayout.tsx admin-dashboard/src/components/MainLayout.test.tsx && git commit -m "feat: add MainLayout with dark sidebar and crimson header"
@@ -1886,13 +1919,15 @@ cd .. && git add admin-dashboard/src/components/MainLayout.tsx admin-dashboard/s
 ### Task 11: 登录页
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/login/LoginPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `login` from Task 4; `useAuthStore` from Task 8
 - Produces: 居中登录卡片，登录成功跳转 /dashboard
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/pages/login/LoginPage.test.tsx`:
 
@@ -1942,13 +1977,13 @@ describe('LoginPage', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/login/LoginPage.test.tsx
 ```
 
-- [ ] **Step 3: 创建 src/pages/login/LoginPage.tsx**
+- [ ]  **Step 3: 创建 src/pages/login/LoginPage.tsx**
 
 ```typescript
 import { useState } from 'react'
@@ -2027,13 +2062,13 @@ export default function LoginPage() {
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/login/LoginPage.test.tsx
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/login/ && git commit -m "feat: add LoginPage with centered card layout"
@@ -2044,14 +2079,16 @@ cd .. && git add admin-dashboard/src/pages/login/ && git commit -m "feat: add Lo
 ### Task 12: 仪表盘页 + 403 页
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/dashboard/DashboardPage.tsx`
 - Create: `../admin-dashboard/src/pages/forbidden/ForbiddenPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `useAuthStore` from Task 8
 - Produces: 欢迎卡片 + 统计数字；403 提示页
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/pages/dashboard/DashboardPage.test.tsx`:
 
@@ -2102,13 +2139,13 @@ describe('ForbiddenPage', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/dashboard/DashboardPage.test.tsx src/pages/forbidden/ForbiddenPage.test.tsx
 ```
 
-- [ ] **Step 3: 创建页面**
+- [ ]  **Step 3: 创建页面**
 
 Create `../admin-dashboard/src/pages/dashboard/DashboardPage.tsx`:
 
@@ -2182,13 +2219,13 @@ export default function ForbiddenPage() {
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ]  **Step 4: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/dashboard/DashboardPage.test.tsx src/pages/forbidden/ForbiddenPage.test.tsx
 ```
 
-- [ ] **Step 5: Commit**
+- [ ]  **Step 5: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/dashboard/ admin-dashboard/src/pages/forbidden/ && git commit -m "feat: add Dashboard page and 403 Forbidden page"
@@ -2199,14 +2236,16 @@ cd .. && git add admin-dashboard/src/pages/dashboard/ admin-dashboard/src/pages/
 ### Task 13: 用户管理页面
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/users/UserListPage.tsx`
 - Create: `../admin-dashboard/src/pages/users/UserFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `getUsers`, `createUser`, `updateUser`, `deleteUser`, `getUserRoles`, `assignUserRoles`, `resetUserPassword` from Task 5; types from Task 2
 - Produces: 用户分页列表 + 创建/编辑 Modal + 分配角色抽屉 + 重置密码 Modal
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/pages/users/UserListPage.test.tsx`:
 
@@ -2266,13 +2305,13 @@ describe('UserListPage', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ]  **Step 2: 运行测试确认失败**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/users/UserListPage.test.tsx
 ```
 
-- [ ] **Step 3: 创建 UserFormModal**
+- [ ]  **Step 3: 创建 UserFormModal**
 
 Create `../admin-dashboard/src/pages/users/UserFormModal.tsx`:
 
@@ -2370,7 +2409,7 @@ export default function UserFormModal({ open, editingUser, onClose, onSuccess }:
 }
 ```
 
-- [ ] **Step 4: 创建 UserListPage**
+- [ ]  **Step 4: 创建 UserListPage**
 
 Create `../admin-dashboard/src/pages/users/UserListPage.tsx`:
 
@@ -2603,13 +2642,13 @@ export default function UserListPage() {
 }
 ```
 
-- [ ] **Step 5: 运行测试确认通过**
+- [ ]  **Step 5: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/users/UserListPage.test.tsx
 ```
 
-- [ ] **Step 6: Commit**
+- [ ]  **Step 6: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/users/ && git commit -m "feat: add UserListPage with CRUD, role assignment, and password reset"
@@ -2620,14 +2659,16 @@ cd .. && git add admin-dashboard/src/pages/users/ && git commit -m "feat: add Us
 ### Task 14: 角色管理页面
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/roles/RoleListPage.tsx`
 - Create: `../admin-dashboard/src/pages/roles/RoleFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `getRoles`, `createRole`, `updateRole`, `deleteRole`, `getRolePermissions`, `assignRolePermissions` from Task 6; `getPermissionTree` from Task 7
 - Produces: 角色列表 + 创建/编辑 Modal + 权限树勾选
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/pages/roles/RoleListPage.test.tsx`:
 
@@ -2675,9 +2716,8 @@ describe('RoleListPage', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
-
-- [ ] **Step 3: 创建 RoleFormModal**
+- [ ]  **Step 2: 运行测试确认失败**
+- [ ]  **Step 3: 创建 RoleFormModal**
 
 Create `../admin-dashboard/src/pages/roles/RoleFormModal.tsx`:
 
@@ -2763,7 +2803,7 @@ export default function RoleFormModal({ open, editingRole, onClose, onSuccess }:
 }
 ```
 
-- [ ] **Step 4: 创建 RoleListPage**
+- [ ]  **Step 4: 创建 RoleListPage**
 
 Create `../admin-dashboard/src/pages/roles/RoleListPage.tsx`:
 
@@ -2959,13 +2999,13 @@ export default function RoleListPage() {
 }
 ```
 
-- [ ] **Step 5: 运行测试确认通过**
+- [ ]  **Step 5: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/roles/RoleListPage.test.tsx
 ```
 
-- [ ] **Step 6: Commit**
+- [ ]  **Step 6: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/roles/ && git commit -m "feat: add RoleListPage with CRUD and permission assignment tree"
@@ -2976,14 +3016,16 @@ cd .. && git add admin-dashboard/src/pages/roles/ && git commit -m "feat: add Ro
 ### Task 15: 权限管理页面
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/permissions/PermissionPage.tsx`
 - Create: `../admin-dashboard/src/pages/permissions/PermissionFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `getPermissionTree`, `createPermission`, `updatePermission`, `deletePermission` from Task 7
 - Produces: 权限树展示 + 新增/编辑/删除节点
 
-- [ ] **Step 1: 写测试**
+- [ ]  **Step 1: 写测试**
 
 Create `../admin-dashboard/src/pages/permissions/PermissionPage.test.tsx`:
 
@@ -3017,9 +3059,8 @@ describe('PermissionPage', () => {
 })
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
-
-- [ ] **Step 3: 创建 PermissionFormModal**
+- [ ]  **Step 2: 运行测试确认失败**
+- [ ]  **Step 3: 创建 PermissionFormModal**
 
 Create `../admin-dashboard/src/pages/permissions/PermissionFormModal.tsx`:
 
@@ -3113,7 +3154,7 @@ export default function PermissionFormModal({ open, parentId, editingPermission,
 }
 ```
 
-- [ ] **Step 4: 创建 PermissionPage**
+- [ ]  **Step 4: 创建 PermissionPage**
 
 Create `../admin-dashboard/src/pages/permissions/PermissionPage.tsx`:
 
@@ -3269,13 +3310,13 @@ export default function PermissionPage() {
 }
 ```
 
-- [ ] **Step 5: 运行测试确认通过**
+- [ ]  **Step 5: 运行测试确认通过**
 
 ```bash
 cd ../admin-dashboard && npx vitest run src/pages/permissions/PermissionPage.test.tsx
 ```
 
-- [ ] **Step 6: Commit**
+- [ ]  **Step 6: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/permissions/ && git commit -m "feat: add PermissionPage with tree display and CRUD"
@@ -3286,14 +3327,16 @@ cd .. && git add admin-dashboard/src/pages/permissions/ && git commit -m "feat: 
 ### Task 16: 展览管理页面
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/exhibitions/ExhibitionListPage.tsx`
 - Create: `../admin-dashboard/src/pages/exhibitions/ExhibitionFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `getExhibitions`, `createExhibition`, `updateExhibition`, `deleteExhibition`, `publishExhibition`, `closeExhibition` from Task 7
 - Produces: 展览分页列表 + 创建/编辑 Modal + 发布/关闭操作
 
-- [ ] **Step 1: 创建 ExhibitionFormModal**
+- [ ]  **Step 1: 创建 ExhibitionFormModal**
 
 Create `../admin-dashboard/src/pages/exhibitions/ExhibitionFormModal.tsx`:
 
@@ -3405,7 +3448,7 @@ export default function ExhibitionFormModal({ open, editingExhibition, onClose, 
 }
 ```
 
-- [ ] **Step 2: 创建 ExhibitionListPage**
+- [ ]  **Step 2: 创建 ExhibitionListPage**
 
 Create `../admin-dashboard/src/pages/exhibitions/ExhibitionListPage.tsx`:
 
@@ -3571,13 +3614,13 @@ export default function ExhibitionListPage() {
 }
 ```
 
-- [ ] **Step 3: 验证编译通过**
+- [ ]  **Step 3: 验证编译通过**
 
 ```bash
 cd ../admin-dashboard && npx tsc --noEmit
 ```
 
-- [ ] **Step 4: Commit**
+- [ ]  **Step 4: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/exhibitions/ && git commit -m "feat: add ExhibitionListPage with publish/close workflow"
@@ -3588,14 +3631,16 @@ cd .. && git add admin-dashboard/src/pages/exhibitions/ && git commit -m "feat: 
 ### Task 17: 时段管理页面
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/timeslots/TimeslotPage.tsx`
 - Create: `../admin-dashboard/src/pages/timeslots/TimeslotFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `getTimeslotsByExhibition`, `createTimeslot`, `batchCreateTimeslots`, `deleteTimeslot` from Task 7; `getPublishedExhibitions` from Task 7
 - Produces: 选展览 → 时段列表 + 单条/批量创建 + 删除
 
-- [ ] **Step 1: 创建 TimeslotFormModal**
+- [ ]  **Step 1: 创建 TimeslotFormModal**
 
 Create `../admin-dashboard/src/pages/timeslots/TimeslotFormModal.tsx`:
 
@@ -3656,7 +3701,7 @@ export default function TimeslotFormModal({ open, exhibitionId, onClose, onSucce
 }
 ```
 
-- [ ] **Step 2: 创建 TimeslotPage**
+- [ ]  **Step 2: 创建 TimeslotPage**
 
 Create `../admin-dashboard/src/pages/timeslots/TimeslotPage.tsx`:
 
@@ -3824,13 +3869,13 @@ export default function TimeslotPage() {
 }
 ```
 
-- [ ] **Step 3: 验证编译通过**
+- [ ]  **Step 3: 验证编译通过**
 
 ```bash
 cd ../admin-dashboard && npx tsc --noEmit
 ```
 
-- [ ] **Step 4: Commit**
+- [ ]  **Step 4: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/timeslots/ && git commit -m "feat: add TimeslotPage with single and batch creation"
@@ -3841,14 +3886,16 @@ cd .. && git add admin-dashboard/src/pages/timeslots/ && git commit -m "feat: ad
 ### Task 18: 票价管理页面
 
 **Files:**
+
 - Create: `../admin-dashboard/src/pages/ticketPrices/TicketPricePage.tsx`
 - Create: `../admin-dashboard/src/pages/ticketPrices/TicketPriceFormModal.tsx`
 
 **Interfaces:**
+
 - Consumes: `getTicketPrices`, `createTicketPrice` from Task 7; `getExhibitions` from Task 7
 - Produces: 选展览 → 票价列表 + 新增票价
 
-- [ ] **Step 1: 创建 TicketPriceFormModal**
+- [ ]  **Step 1: 创建 TicketPriceFormModal**
 
 Create `../admin-dashboard/src/pages/ticketPrices/TicketPriceFormModal.tsx`:
 
@@ -3912,7 +3959,7 @@ export default function TicketPriceFormModal({ open, exhibitionId, onClose, onSu
 }
 ```
 
-- [ ] **Step 2: 创建 TicketPricePage**
+- [ ]  **Step 2: 创建 TicketPricePage**
 
 Create `../admin-dashboard/src/pages/ticketPrices/TicketPricePage.tsx`:
 
@@ -4031,13 +4078,13 @@ export default function TicketPricePage() {
 }
 ```
 
-- [ ] **Step 3: 验证编译通过**
+- [ ]  **Step 3: 验证编译通过**
 
 ```bash
 cd ../admin-dashboard && npx tsc --noEmit
 ```
 
-- [ ] **Step 4: Commit**
+- [ ]  **Step 4: Commit**
 
 ```bash
 cd .. && git add admin-dashboard/src/pages/ticketPrices/ && git commit -m "feat: add TicketPricePage with exhibition-linked pricing"
@@ -4047,37 +4094,41 @@ cd .. && git add admin-dashboard/src/pages/ticketPrices/ && git commit -m "feat:
 
 ### Task 19: 集成自测 — 项目整体编译与验证
 
-- [ ] **Step 1: 全量编译检查**
+- [ ]  **Step 1: 全量编译检查**
 
 ```bash
 cd ../admin-dashboard && npx tsc --noEmit
 ```
+
 Expected: 零错误
 
-- [ ] **Step 2: 全量测试运行**
+- [ ]  **Step 2: 全量测试运行**
 
 ```bash
 cd ../admin-dashboard && npx vitest run
 ```
+
 Expected: 所有测试通过
 
-- [ ] **Step 3: 产品构建检查**
+- [ ]  **Step 3: 产品构建检查**
 
 ```bash
 cd ../admin-dashboard && npx vite build
 ```
+
 Expected: 构建成功，dist/ 生成
 
-- [ ] **Step 4: 启动后端服务并验证登录流程**
+- [ ]  **Step 4: 启动后端服务并验证登录流程**
 
 ```bash
 # 启动 Gateway + Auth Service（确保 Docker MySQL + Redis 已运行）
 # 然后启动 dev server
 cd ../admin-dashboard && npx vite
 ```
+
 手动验证：打开 http://localhost:3000 → 跳转登录页 → 输入 admin/admin123 → 登录成功跳转仪表盘
 
-- [ ] **Step 5: Final commit**
+- [ ]  **Step 5: Final commit**
 
 ```bash
 cd .. && git add -A && git commit -m "feat: complete admin dashboard batch 1 — login, dashboard, users, roles, permissions, exhibitions, timeslots, ticket prices"
@@ -4088,7 +4139,5 @@ cd .. && git add -A && git commit -m "feat: complete admin dashboard batch 1 —
 ## 自审清单
 
 1. **Spec coverage** — 设计文档中 8 个模块全部有对应 Task：登录(Task 11)、仪表盘(Task 12)、用户管理(Task 13)、角色管理(Task 14)、权限管理(Task 15)、展览管理(Task 16)、时段管理(Task 17)、票价管理(Task 18)。基础设施 Task 1-10 覆盖脚手架、类型、API、状态管理、路由、布局。
-
 2. **Placeholder scan** — 无 TBD/TODO。每步含完整代码。
-
 3. **Type consistency** — 所有 API 函数、类型引用跨 Task 一致；snake_case 请求体、camelCase 查询参数全部对齐 API.md。

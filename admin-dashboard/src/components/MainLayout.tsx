@@ -9,6 +9,8 @@ import {
   PictureOutlined,
   ClockCircleOutlined,
   DollarOutlined,
+  ShoppingCartOutlined,
+  QrcodeOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   LogoutOutlined,
@@ -33,6 +35,9 @@ const menuItems: MenuItem[] = [
   { key: '/exhibitions', icon: <PictureOutlined />, label: '展览管理' },
   { key: '/timeslots', icon: <ClockCircleOutlined />, label: '时段管理' },
   { key: '/ticket-prices', icon: <DollarOutlined />, label: '票价管理' },
+  { key: '/orders', icon: <ShoppingCartOutlined />, label: '订单管理' },
+  { key: '/tickets', icon: <QrcodeOutlined />, label: '门票查询' },
+  { key: '/verify', icon: <SafetyCertificateOutlined />, label: '核销记录' },
 ]
 
 export default function MainLayout() {

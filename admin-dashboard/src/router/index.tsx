@@ -11,6 +11,9 @@ const ExhibitionListPage = lazy(() => import('@/pages/exhibitions/ExhibitionList
 const TimeslotPage = lazy(() => import('@/pages/timeslots/TimeslotPage'))
 const TicketPricePage = lazy(() => import('@/pages/ticketPrices/TicketPricePage'))
 const ForbiddenPage = lazy(() => import('@/pages/forbidden/ForbiddenPage'))
+const OrderListPage = lazy(() => import('@/pages/orders/OrderListPage'))
+const TicketQueryPage = lazy(() => import('@/pages/tickets/TicketQueryPage'))
+const VerifyRecordPage = lazy(() => import('@/pages/verify/VerifyRecordPage'))
 
 function Loading() {
   return <div style={{ padding: 24, textAlign: 'center' }}>加载中...</div>
@@ -72,6 +75,18 @@ const routes: RouteObject[] = [
   {
     path: '/ticket-prices',
     element: wrap('ticket:add', <TicketPricePage />),
+  },
+  {
+    path: '/orders',
+    element: wrap('order:list', <OrderListPage />),
+  },
+  {
+    path: '/tickets',
+    element: wrap('ticket:list', <TicketQueryPage />),
+  },
+  {
+    path: '/verify',
+    element: wrap('verify:list', <VerifyRecordPage />),
   },
 ]
 
