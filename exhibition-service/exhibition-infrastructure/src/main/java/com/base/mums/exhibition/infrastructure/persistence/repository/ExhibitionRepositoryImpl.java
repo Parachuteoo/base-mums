@@ -50,15 +50,7 @@ public class ExhibitionRepositoryImpl implements ExhibitionRepository {
 
     @Override
     public List<Exhibition> findList(String keyword, Integer status, Long pageNum, Long pageSize) {
-        LambdaQueryWrapper<ExhibitionPO> wrapper = new LambdaQueryWrapper<>();
-        if (keyword != null && !keyword.isEmpty()) {
-            wrapper.and(w -> w.like(ExhibitionPO::getExhibitionName, keyword)
-                    .or().like(ExhibitionPO::getOrganizer, keyword)
-                    .or().like(ExhibitionPO::getVenue, keyword));
-        }
-        if (status != null) {
-            wrapper.eq(ExhibitionPO::getStatus, status);
-        }
+        LambdaQueryWrapper<ExhibitionPO> wrapper = buildListQuery(keyword, status);
         wrapper.orderByDesc(ExhibitionPO::getCreateTime);
         Page<ExhibitionPO> page = new Page<>(pageNum, pageSize);
         Page<ExhibitionPO> result = exhibitionMapper.selectPage(page, wrapper);
@@ -67,16 +59,7 @@ public class ExhibitionRepositoryImpl implements ExhibitionRepository {
 
     @Override
     public long count(String keyword, Integer status) {
-        LambdaQueryWrapper<ExhibitionPO> wrapper = new LambdaQueryWrapper<>();
-        if (keyword != null && !keyword.isEmpty()) {
-            wrapper.and(w -> w.like(ExhibitionPO::getExhibitionName, keyword)
-                    .or().like(ExhibitionPO::getOrganizer, keyword)
-                    .or().like(ExhibitionPO::getVenue, keyword));
-        }
-        if (status != null) {
-            wrapper.eq(ExhibitionPO::getStatus, status);
-        }
-        return exhibitionMapper.selectCount(wrapper);
+        return exhibitionMapper.selectCount(buildListQuery(keyword, status));
     }
 
     @Override
@@ -104,5 +87,20 @@ public class ExhibitionRepositoryImpl implements ExhibitionRepository {
         wrapper.orderByDesc(ExhibitionPO::getStartDate);
         List<ExhibitionPO> poList = exhibitionMapper.selectList(wrapper);
         return exhibitionConverter.toDomainList(poList);
+    }
+
+    private LambdaQueryWrapper<ExhibitionPO> buildListQuery(String keyword, Integer status) {
+        LambdaQueryWrapper<ExhibitionPO> wrapper = new LambdaQueryWrapper<>();
+        String normalizedKeyword = keyword == null ? "" : keyword.trim();
+        if (!normalizedKeyword.isEmpty()) {
+            wrapper.and(w -> w.like(ExhibitionPO::getExhibitionCode, normalizedKeyword)
+                    .or().like(ExhibitionPO::getExhibitionName, normalizedKeyword)
+                    .or().like(ExhibitionPO::getOrganizer, normalizedKeyword)
+                    .or().like(ExhibitionPO::getVenue, normalizedKeyword));
+        }
+        if (status != null) {
+            wrapper.eq(ExhibitionPO::getStatus, status);
+        }
+        return wrapper;
     }
 }

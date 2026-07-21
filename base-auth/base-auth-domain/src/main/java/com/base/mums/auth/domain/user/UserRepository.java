@@ -11,6 +11,8 @@ public interface UserRepository {
 
     Optional<User> findByUsername(String username);
 
+    List<User> findByIds(List<Long> ids);
+
     List<User> findList(String keyword, Integer status, Long pageNum, Long pageSize);
 
     long count(String keyword, Integer status);

@@ -13,8 +13,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+// CorsGlobalFilter disabled — CORS is now handled by spring.cloud.gateway.globalcors
+// in application.yml, which registers a CorsWebFilter at the WebFilter level
+// (before Spring Security), avoiding duplicate Access-Control-Allow-Origin headers.
 @Slf4j
-@Component
+// @Component
 public class CorsGlobalFilter implements GlobalFilter, Ordered {
 
     @Override

@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
@@ -70,15 +71,18 @@ public class ExhibitionServiceImpl implements ExhibitionService {
 
     @Override
     public ExhibitionDTO update(ExhibitionUpdateCommand cmd) {
+        if (cmd.getId() == null) {
+            throw new BusinessException(400, "展览ID不能为空");
+        }
         Exhibition existing = exhibitionRepository.findById(cmd.getId())
                 .orElseThrow(() -> new BusinessException(400, "展览不存在"));
 
-        if (existing.isClosed()) {
-            throw new BusinessException(400, "已关闭的展览不可编辑");
-        }
+        LocalDate finalStartDate = cmd.getStartDate() != null ? cmd.getStartDate() : existing.getStartDate();
+        LocalDate finalEndDate = cmd.getEndDate() != null ? cmd.getEndDate() : existing.getEndDate();
+        validateDateRange(finalStartDate, finalEndDate);
 
         if (cmd.getExhibitionName() != null) {
-            existing.setExhibitionName(cmd.getExhibitionName());
+            existing.setExhibitionName(cmd.getExhibitionName().trim());
         }
         if (cmd.getDescription() != null) {
             existing.setDescription(cmd.getDescription());
@@ -98,10 +102,6 @@ public class ExhibitionServiceImpl implements ExhibitionService {
         if (cmd.getVenue() != null) {
             existing.setVenue(cmd.getVenue());
         }
-        if (cmd.getStatus() != null) {
-            existing.setStatus(cmd.getStatus());
-        }
-
         exhibitionRepository.updateById(existing);
         return exhibitionAssembler.toDTO(existing);
     }
@@ -110,6 +110,9 @@ public class ExhibitionServiceImpl implements ExhibitionService {
     public void delete(Long id) {
         Exhibition exhibition = exhibitionRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(400, "展览不存在"));
+        if (exhibition.isPublishable()) {
+            throw new BusinessException(400, "展出中的展览请先闭展后再删除");
+        }
         exhibitionRepository.deleteById(id);
         log.info("展览已删除: id={}, name={}", id, exhibition.getExhibitionName());
     }
@@ -121,6 +124,9 @@ public class ExhibitionServiceImpl implements ExhibitionService {
 
         if (!exhibition.isDraft()) {
             throw new BusinessException(400, "只有草稿状态的展览可以发布");
+        }
+        if (exhibition.getEndDate().isBefore(LocalDate.now())) {
+            throw new BusinessException(400, "展览已超过结束日期，请先调整展期");
         }
 
         exhibition.setStatus(1);
@@ -134,13 +140,40 @@ public class ExhibitionServiceImpl implements ExhibitionService {
         Exhibition exhibition = exhibitionRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(400, "展览不存在"));
 
-        if (exhibition.isClosed()) {
-            throw new BusinessException(400, "展览已经关闭");
+        if (!exhibition.isPublishable()) {
+            throw new BusinessException(400, "只有展出中的展览可以闭展");
         }
 
         exhibition.setStatus(2);
         exhibitionRepository.updateById(exhibition);
         log.info("展览已关闭: id={}, name={}", id, exhibition.getExhibitionName());
         return exhibitionAssembler.toDTO(exhibition);
+    }
+
+    @Override
+    public ExhibitionDTO reopen(Long id) {
+        Exhibition exhibition = exhibitionRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(400, "展览不存在"));
+
+        if (!exhibition.isClosed()) {
+            throw new BusinessException(400, "只有已闭展的展览可以重新开放");
+        }
+        if (exhibition.getEndDate().isBefore(LocalDate.now())) {
+            throw new BusinessException(400, "请先调整展览结束日期，再重新开放");
+        }
+
+        exhibition.setStatus(1);
+        exhibitionRepository.updateById(exhibition);
+        log.info("展览已重新开放: id={}, name={}", id, exhibition.getExhibitionName());
+        return exhibitionAssembler.toDTO(exhibition);
+    }
+
+    private void validateDateRange(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new BusinessException(400, "展览日期不能为空");
+        }
+        if (endDate.isBefore(startDate)) {
+            throw new BusinessException(400, "结束日期不能早于开始日期");
+        }
     }
 }

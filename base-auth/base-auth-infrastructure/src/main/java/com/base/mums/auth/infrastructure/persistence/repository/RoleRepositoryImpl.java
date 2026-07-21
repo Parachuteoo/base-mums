@@ -28,10 +28,13 @@ public class RoleRepositoryImpl implements RoleRepository {
         RolePO po = roleConverter.toPO(role);
         if (po.getId() == null) {
             roleMapper.insert(po);
+            po = roleMapper.selectById(po.getId());
         } else {
             roleMapper.updateById(po);
         }
-        return roleConverter.toDomain(po);
+        Role result = roleConverter.toDomain(po);
+        if (po.getId() != null && result.getId() == null) result.setId(po.getId());
+        return result;
     }
 
     @Override

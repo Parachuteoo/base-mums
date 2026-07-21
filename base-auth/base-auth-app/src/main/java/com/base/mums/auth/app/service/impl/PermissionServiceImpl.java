@@ -29,7 +29,9 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     @Transactional(readOnly = true)
     public List<PermissionDTO> findTree() {
-        List<Permission> permissions = permissionRepository.findAll();
+        List<Permission> permissions = permissionRepository.findAll().stream()
+                .filter(permission -> Integer.valueOf(1).equals(permission.getStatus()))
+                .toList();
         List<PermissionDTO> dtoList = permissionAssembler.toDTOList(permissions);
 
         return TreeUtils.buildTree(dtoList,
@@ -42,7 +44,9 @@ public class PermissionServiceImpl implements PermissionService {
     @Override
     @Transactional(readOnly = true)
     public List<PermissionDTO> findAll() {
-        List<Permission> permissions = permissionRepository.findAll();
+        List<Permission> permissions = permissionRepository.findAll().stream()
+                .filter(permission -> Integer.valueOf(1).equals(permission.getStatus()))
+                .toList();
         return permissionAssembler.toDTOList(permissions);
     }
 
@@ -63,7 +67,7 @@ public class PermissionServiceImpl implements PermissionService {
 
         Permission permission = permissionAssembler.toDomain(cmd);
         permission.setStatus(1);
-        permissionRepository.save(permission);
+        permission = permissionRepository.save(permission);
         return permissionAssembler.toDTO(permission);
     }
 

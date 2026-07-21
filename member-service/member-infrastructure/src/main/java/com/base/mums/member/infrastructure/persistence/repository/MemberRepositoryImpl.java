@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -41,12 +42,34 @@ public class MemberRepositoryImpl implements MemberRepository {
     }
 
     @Override
+    public Optional<Member> findById(Long memberId) {
+        return Optional.ofNullable(memberConverter.toDomain(memberMapper.selectById(memberId)));
+    }
+
+    @Override
+    public List<Member> findAll() {
+        LambdaQueryWrapper<MemberPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.orderByDesc(MemberPO::getCreateTime);
+        return memberConverter.toDomainList(memberMapper.selectList(wrapper));
+    }
+
+    @Override
     public int updatePoints(Long userId, int totalPoints, int availablePoints) {
         return memberMapper.updatePoints(userId, totalPoints, availablePoints);
     }
 
     @Override
+    public int spendAvailablePoints(Long userId, int points) {
+        return memberMapper.spendAvailablePoints(userId, points);
+    }
+
+    @Override
     public int updateLevel(Long userId, String level) {
         return memberMapper.updateLevel(userId, level);
+    }
+
+    @Override
+    public int archiveById(Long memberId) {
+        return memberMapper.archiveById(memberId);
     }
 }

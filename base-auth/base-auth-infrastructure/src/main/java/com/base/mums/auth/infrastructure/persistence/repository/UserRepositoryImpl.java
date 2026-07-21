@@ -52,6 +52,16 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public List<User> findByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        LambdaQueryWrapper<UserPO> wrapper = new LambdaQueryWrapper<>();
+        wrapper.in(UserPO::getId, ids);
+        return userConverter.toDomainList(userMapper.selectList(wrapper));
+    }
+
+    @Override
     public List<User> findList(String keyword, Integer status, Long pageNum, Long pageSize) {
         LambdaQueryWrapper<UserPO> wrapper = new LambdaQueryWrapper<>();
         if (keyword != null && !keyword.isEmpty()) {

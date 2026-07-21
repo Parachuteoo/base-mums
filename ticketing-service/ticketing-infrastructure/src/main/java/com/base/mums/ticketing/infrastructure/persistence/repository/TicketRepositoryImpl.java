@@ -77,6 +77,11 @@ public class TicketRepositoryImpl implements TicketRepository {
         return mapper.batchUpdateByVerifyStatus(ticketNos, verifyStatus, deviceId);
     }
 
+    @Override
+    public boolean markVerifiedIfUnused(String ticketNo, String deviceId) {
+        return mapper.markVerifiedIfUnused(ticketNo, deviceId) == 1;
+    }
+
     @Override public List<Ticket> findUnusedByOrderId(Long orderId) {
         LambdaQueryWrapper<TicketPO> w = new LambdaQueryWrapper<>();
         w.eq(TicketPO::getOrderId, orderId).eq(TicketPO::getVerifyStatus, "UNUSED");

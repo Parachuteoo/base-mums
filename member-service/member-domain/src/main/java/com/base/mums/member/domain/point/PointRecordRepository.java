@@ -9,4 +9,6 @@ public interface PointRecordRepository {
     List<PointRecord> findByUserId(Long userId);
 
     List<PointRecord> findByMemberId(Long memberId);
+
+    int rebindUser(Long memberId, Long targetUserId);
 }

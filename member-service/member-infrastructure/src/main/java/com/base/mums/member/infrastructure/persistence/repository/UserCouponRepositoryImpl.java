@@ -74,4 +74,19 @@ public class UserCouponRepositoryImpl implements UserCouponRepository {
         po.setStatus(status);
         return userCouponMapper.updateById(po);
     }
+
+    @Override
+    public int markUsedIfUnused(Long id, String orderNo, java.time.LocalDateTime usedTime) {
+        return userCouponMapper.markUsedIfUnused(id, orderNo, usedTime);
+    }
+
+    @Override
+    public int releaseIfUsedByOrder(Long id, String orderNo) {
+        return userCouponMapper.releaseIfUsedByOrder(id, orderNo);
+    }
+
+    @Override
+    public int rebindUser(Long sourceUserId, Long targetUserId) {
+        return userCouponMapper.rebindUser(sourceUserId, targetUserId);
+    }
 }

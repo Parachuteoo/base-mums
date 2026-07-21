@@ -9,5 +9,13 @@ public interface RefundRecordRepository {
 
     Optional<RefundRecord> findById(Long id);
 
+    Optional<RefundRecord> findByIdForUpdate(Long id);
+
     List<RefundRecord> findByOrderId(Long orderId);
+
+    boolean existsPendingByOrderId(Long orderId);
+
+    long countPage(String status, String keyword);
+
+    List<RefundRecord> findPage(String status, String keyword, long pageNum, long pageSize);
 }

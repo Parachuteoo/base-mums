@@ -18,8 +18,14 @@ public class Member {
     private String level;
     private int totalPoints;
     private int availablePoints;
+    private LocalDateTime joinTime;
     private String memberCardNo;
+    private String cardType;
+    private String cardStatus;
+    private LocalDateTime cardStartAt;
     private LocalDateTime cardExpireAt;
+    private LocalDateTime createTime;
+    private LocalDateTime updateTime;
 
     /** Add points. Both total and available increase. */
     public void earnPoints(int amount) {
@@ -39,6 +45,12 @@ public class Member {
             throw new IllegalStateException("Insufficient available points");
         }
         this.availablePoints -= amount;
+    }
+
+    public void reversePoints(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Points to reverse must be positive");
+        this.totalPoints = Math.max(0, this.totalPoints - amount);
+        this.availablePoints = Math.max(0, this.availablePoints - amount);
     }
 
     /** Check whether enough available points exist for the given amount. */
@@ -62,6 +74,11 @@ public class Member {
                 && !memberCardNo.isBlank()
                 && cardExpireAt != null
                 && cardExpireAt.isAfter(LocalDateTime.now());
+    }
+
+    public void refreshCardStatus() {
+        if (memberCardNo == null || memberCardNo.isBlank()) cardStatus = "NONE";
+        else cardStatus = cardExpireAt != null && cardExpireAt.isAfter(LocalDateTime.now()) ? "ACTIVE" : "EXPIRED";
     }
 
     private String nextLevel(String current) {

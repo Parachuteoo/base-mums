@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.base.mums.ticketing.infrastructure.persistence.po.TicketPO;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
@@ -20,4 +21,10 @@ public interface TicketMapper extends BaseMapper<TicketPO> {
     @Update("<script>UPDATE ticket SET verify_status = #{verifyStatus}, verify_time = NOW(), verify_device_id = #{deviceId}, update_time = NOW() WHERE ticket_no IN " +
             "<foreach collection='ticketNos' item='no' open='(' close=')' separator=','>#{no}</foreach></script>")
     int batchUpdateByVerifyStatus(List<String> ticketNos, String verifyStatus, String deviceId);
+
+    @Update("UPDATE ticket SET verify_status = 'USED', verify_time = NOW(), " +
+            "verify_device_id = #{deviceId}, update_time = NOW() " +
+            "WHERE ticket_no = #{ticketNo} AND verify_status = 'UNUSED' AND deleted = 0")
+    int markVerifiedIfUnused(@Param("ticketNo") String ticketNo,
+                             @Param("deviceId") String deviceId);
 }

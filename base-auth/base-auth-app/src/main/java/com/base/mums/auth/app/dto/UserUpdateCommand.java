@@ -12,5 +12,6 @@ public class UserUpdateCommand {
     private String nickname;
     private String email;
     private String phone;
+    private String avatar;
     private Integer status;
 }

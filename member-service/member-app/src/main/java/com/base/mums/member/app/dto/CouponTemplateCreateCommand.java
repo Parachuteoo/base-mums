@@ -1,5 +1,6 @@
 package com.base.mums.member.app.dto;
 
+import com.base.mums.member.domain.coupon.CouponAcquireType;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -9,6 +10,7 @@ public class CouponTemplateCreateCommand {
 
     private String couponName;
     private String couponType;
+    private CouponAcquireType acquireType;
     private BigDecimal discountValue;
     private BigDecimal minAmount;
     private BigDecimal maxDiscount;

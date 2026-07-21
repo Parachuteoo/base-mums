@@ -10,6 +10,7 @@ import com.base.mums.auth.adapter.dto.AssignRolesRequest;
 import com.base.mums.auth.adapter.dto.UserPasswordResetRequest;
 import com.base.mums.auth.app.dto.PageResult;
 import com.base.mums.common.core.result.Result;
+import com.base.mums.common.security.annotation.RequiresPermission;
 import com.base.mums.common.security.annotation.RequiresRole;
 
 import jakarta.validation.Valid;
@@ -36,7 +37,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    @RequiresRole("ADMIN")
+    @RequiresPermission("user:list")
     public Result<PageResult<UserDTO>> findPage(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
@@ -50,47 +51,53 @@ public class UserController {
         return Result.ok(userService.findPage(query));
     }
 
+    @GetMapping("/identities")
+    @RequiresPermission("user:list")
+    public Result<List<UserDTO>> findIdentities(@RequestParam List<Long> ids) {
+        return Result.ok(userService.findByIds(ids));
+    }
+
     @GetMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresPermission("user:list")
     public Result<UserDTO> findById(@PathVariable Long id) {
         return Result.ok(userService.findById(id));
     }
 
     @PostMapping
-    @RequiresRole("ADMIN")
+    @RequiresPermission("user:add")
     public Result<UserDTO> create(@RequestBody @Valid UserCreateCommand command) {
         return Result.ok(userService.create(command));
     }
 
     @PutMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresPermission("user:edit")
     public Result<UserDTO> update(@PathVariable Long id, @RequestBody @Valid UserUpdateCommand command) {
         command.setId(id);
         return Result.ok(userService.update(command));
     }
 
     @DeleteMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresPermission("user:delete")
     public Result<Void> delete(@PathVariable Long id) {
         userService.delete(id);
         return Result.ok();
     }
 
     @GetMapping("/{id}/roles")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<List<RoleDTO>> getUserRoles(@PathVariable Long id) {
         return Result.ok(userService.getUserRoles(id));
     }
 
     @PutMapping("/{id}/roles")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<Void> assignRoles(@PathVariable Long id, @RequestBody @Valid AssignRolesRequest request) {
         userService.assignRoles(id, request.getRoleIds());
         return Result.ok();
     }
 
     @PutMapping("/{id}/password")
-    @RequiresRole("ADMIN")
+    @RequiresPermission("user:edit")
     public Result<Void> resetPassword(@PathVariable Long id, @RequestBody @Valid UserPasswordResetRequest request) {
         userService.resetPassword(id, request.getNewPassword());
         return Result.ok();

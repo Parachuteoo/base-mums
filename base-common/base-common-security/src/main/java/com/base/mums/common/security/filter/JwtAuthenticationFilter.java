@@ -42,11 +42,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final List<String> ignoreUrls = List.of(
             "/api/auth/login",
+            "/api/auth/wechat/login",
             "/api/auth/refresh",
             "/api/exhibition/published",
             "/api/timeslot/available",
-            "/api/verify/check",
-            "/api/verify/occupancy/**",
+            "/api/coupon/flash-sales/active",
+            "/api/ticket/validate/**",
+            "/api/ticket/verify/**",
+            "/api/timeslot/internal/**",
             "/v3/api-docs/**",
             "/doc.html",
             "/webjars/**",

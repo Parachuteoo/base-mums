@@ -40,6 +40,12 @@ public class CouponTemplateRepositoryImpl implements CouponTemplateRepository {
     }
 
     @Override
+    public Optional<CouponTemplate> findByIdIncludingDeleted(Long id) {
+        CouponTemplatePO po = couponTemplateMapper.selectIncludingDeleted(id);
+        return Optional.ofNullable(couponTemplateConverter.toDomain(po));
+    }
+
+    @Override
     public List<CouponTemplate> findAll() {
         LambdaQueryWrapper<CouponTemplatePO> wrapper = new LambdaQueryWrapper<>();
         wrapper.orderByDesc(CouponTemplatePO::getCreateTime);

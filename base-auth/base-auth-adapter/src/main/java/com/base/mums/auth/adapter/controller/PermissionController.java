@@ -23,40 +23,44 @@ public class PermissionController {
     private final PermissionService permissionService;
 
     @GetMapping
+    @RequiresRole("SUPER_ADMIN")
     public Result<List<PermissionDTO>> listAll() {
         return Result.ok(permissionService.findAll());
     }
 
     @GetMapping("/tree")
+    @RequiresRole("SUPER_ADMIN")
     public Result<List<PermissionDTO>> findTree() {
         return Result.ok(permissionService.findTree());
     }
 
     @GetMapping("/all")
+    @RequiresRole("SUPER_ADMIN")
     public Result<List<PermissionDTO>> findAll() {
         return Result.ok(permissionService.findAll());
     }
 
     @GetMapping("/{id}")
+    @RequiresRole("SUPER_ADMIN")
     public Result<PermissionDTO> findById(@PathVariable Long id) {
         return Result.ok(permissionService.findById(id));
     }
 
     @PostMapping
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<PermissionDTO> create(@RequestBody @Valid PermissionCreateCommand command) {
         return Result.ok(permissionService.create(command));
     }
 
     @PutMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<PermissionDTO> update(@PathVariable Long id, @RequestBody @Valid PermissionUpdateCommand command) {
         command.setId(id);
         return Result.ok(permissionService.update(command));
     }
 
     @DeleteMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<Void> delete(@PathVariable Long id) {
         permissionService.delete(id);
         return Result.ok();

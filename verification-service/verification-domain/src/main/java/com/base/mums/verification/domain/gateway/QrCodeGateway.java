@@ -19,6 +19,9 @@ public interface QrCodeGateway {
     /** 验证二维码 payload */
     QrValidateResult validateQrPayload(String payload);
 
+    /** 原子占用二维码；同一载荷只允许一个核销请求成功占用。 */
+    boolean claimPayload(String payload);
+
     /** 缓存二维码 payload（30s TTL，防重放） */
     void cachePayload(String ticketNo, String payload, int ttlSeconds);
 }

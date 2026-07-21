@@ -23,4 +23,7 @@ public interface ExhibitionService {
 
     /** 关闭展览 */
     ExhibitionDTO close(Long id);
+
+    /** 重新开放已闭展展览 */
+    ExhibitionDTO reopen(Long id);
 }

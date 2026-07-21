@@ -42,4 +42,9 @@ public class PointRecordRepositoryImpl implements PointRecordRepository {
         List<PointRecordPO> poList = pointRecordMapper.selectList(wrapper);
         return pointRecordConverter.toDomainList(poList);
     }
+
+    @Override
+    public int rebindUser(Long memberId, Long targetUserId) {
+        return pointRecordMapper.rebindUser(memberId, targetUserId);
+    }
 }

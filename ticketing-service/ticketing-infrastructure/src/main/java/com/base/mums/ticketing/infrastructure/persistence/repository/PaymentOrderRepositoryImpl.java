@@ -56,8 +56,10 @@ public class PaymentOrderRepositoryImpl implements PaymentOrderRepository {
     }
 
     @Override
-    public List<PaymentOrder> findPage(String orderStatus, String startDate, String endDate, String keyword, Long pageNum, Long pageSize) {
+    public List<PaymentOrder> findPage(Long userId, String orderStatus, String startDate, String endDate,
+                                       String keyword, Long pageNum, Long pageSize) {
         LambdaQueryWrapper<PaymentOrderPO> w = new LambdaQueryWrapper<>();
+        if (userId != null) w.eq(PaymentOrderPO::getUserId, userId);
         if (orderStatus != null && !orderStatus.isEmpty()) w.eq(PaymentOrderPO::getOrderStatus, orderStatus);
         if (keyword != null && !keyword.isEmpty()) w.and(w2 -> w2.like(PaymentOrderPO::getOrderNo, keyword));
         if (startDate != null && !startDate.isEmpty()) w.ge(PaymentOrderPO::getCreateTime, startDate + " 00:00:00");
@@ -68,8 +70,9 @@ public class PaymentOrderRepositoryImpl implements PaymentOrderRepository {
     }
 
     @Override
-    public long countPage(String orderStatus, String startDate, String endDate, String keyword) {
+    public long countPage(Long userId, String orderStatus, String startDate, String endDate, String keyword) {
         LambdaQueryWrapper<PaymentOrderPO> w = new LambdaQueryWrapper<>();
+        if (userId != null) w.eq(PaymentOrderPO::getUserId, userId);
         if (orderStatus != null && !orderStatus.isEmpty()) w.eq(PaymentOrderPO::getOrderStatus, orderStatus);
         if (keyword != null && !keyword.isEmpty()) w.and(w2 -> w2.like(PaymentOrderPO::getOrderNo, keyword));
         if (startDate != null && !startDate.isEmpty()) w.ge(PaymentOrderPO::getCreateTime, startDate + " 00:00:00");

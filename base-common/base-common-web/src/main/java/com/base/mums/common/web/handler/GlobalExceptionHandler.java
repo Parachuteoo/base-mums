@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -82,6 +83,15 @@ public class GlobalExceptionHandler {
                 .collect(Collectors.joining(", "));
         log.warn("Bind exception: {}", message);
         return Result.fail(ResultCode.BAD_REQUEST.getCode(), message);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public Result<Void> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException e) {
+        long maxSize = e.getMaxUploadSize();
+        String limit = maxSize > 0 ? (maxSize / 1024 / 1024) + "MB" : "系统限制";
+        log.warn("Uploaded file exceeds maximum size: {}", limit);
+        return Result.fail(HttpStatus.PAYLOAD_TOO_LARGE.value(), "上传文件过大，最大允许 " + limit);
     }
 
     // ==================== 兜底异常 ====================

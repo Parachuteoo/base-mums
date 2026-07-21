@@ -5,6 +5,7 @@ import com.base.mums.member.infrastructure.persistence.po.PointRecordPO;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -18,4 +19,7 @@ public interface PointRecordMapper extends BaseMapper<PointRecordPO> {
             "</foreach>" +
             "</script>")
     int batchInsert(@Param("list") List<PointRecordPO> list);
+
+    @Update("UPDATE point_record SET user_id = #{targetUserId} WHERE member_id = #{memberId}")
+    int rebindUser(@Param("memberId") Long memberId, @Param("targetUserId") Long targetUserId);
 }

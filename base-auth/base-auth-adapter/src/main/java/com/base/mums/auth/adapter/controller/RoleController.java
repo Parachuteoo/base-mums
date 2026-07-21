@@ -35,7 +35,7 @@ public class RoleController {
     private final RoleService roleService;
 
     @GetMapping
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<PageResult<RoleDTO>> findPage(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
@@ -48,42 +48,45 @@ public class RoleController {
     }
 
     @GetMapping("/all")
+    @RequiresRole("SUPER_ADMIN")
     public Result<List<RoleDTO>> findAll() {
         return Result.ok(roleService.findAll());
     }
 
     @GetMapping("/{id}")
+    @RequiresRole("SUPER_ADMIN")
     public Result<RoleDTO> findById(@PathVariable Long id) {
         return Result.ok(roleService.findById(id));
     }
 
     @PostMapping
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<RoleDTO> create(@RequestBody @Valid RoleCreateCommand command) {
         return Result.ok(roleService.create(command));
     }
 
     @PutMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<RoleDTO> update(@PathVariable Long id, @RequestBody @Valid RoleUpdateCommand command) {
         command.setId(id);
         return Result.ok(roleService.update(command));
     }
 
     @DeleteMapping("/{id}")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<Void> delete(@PathVariable Long id) {
         roleService.delete(id);
         return Result.ok();
     }
 
     @GetMapping("/{id}/permissions")
+    @RequiresRole("SUPER_ADMIN")
     public Result<List<PermissionDTO>> getRolePermissions(@PathVariable Long id) {
         return Result.ok(roleService.getRolePermissions(id));
     }
 
     @PutMapping("/{id}/permissions")
-    @RequiresRole("ADMIN")
+    @RequiresRole("SUPER_ADMIN")
     public Result<Void> assignPermissions(@PathVariable Long id, @RequestBody @Valid AssignPermissionsRequest request) {
         roleService.assignPermissions(id, request.getPermissionIds());
         return Result.ok();

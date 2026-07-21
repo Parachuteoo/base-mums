@@ -1,7 +1,0 @@
-{
-  "appid": "wx654ff263c176f0d6",
-  "projectname": "base-mums-miniprogram",
-  "miniprogramRoot": "./",
-  "compileType": "miniprogram",
-  "setting": { "es6": true, "postcss": true, "urlCheck": false }
-}

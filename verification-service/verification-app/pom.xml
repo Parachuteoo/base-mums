@@ -7,12 +7,13 @@
     <description>Verification application services, DTOs, assemblers</description>
     <dependencies>
         <dependency><groupId>com.base.mums</groupId><artifactId>verification-domain</artifactId></dependency>
-        <dependency><groupId>com.base.mums</groupId><artifactId>ticketing-domain</artifactId></dependency>
+        <dependency><groupId>com.base.mums</groupId><artifactId>verification-infrastructure</artifactId></dependency>
         <dependency><groupId>com.base.mums</groupId><artifactId>base-common-core</artifactId></dependency>
         <dependency><groupId>com.base.mums</groupId><artifactId>base-common-security</artifactId></dependency>
         <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
         <dependency><groupId>org.mapstruct</groupId><artifactId>mapstruct</artifactId></dependency>
         <dependency><groupId>org.mapstruct</groupId><artifactId>mapstruct-processor</artifactId><scope>provided</scope></dependency>
         <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><optional>true</optional></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     </dependencies>
 </project>

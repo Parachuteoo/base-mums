@@ -1,7 +1,7 @@
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3307}/base_mums?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3307}/verification_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: ${MYSQL_USER:root}
     password: ${MYSQL_PASSWORD:root}
   data:
@@ -27,7 +27,13 @@ logging:
     com.base.mums: DEBUG
 
 qr:
-  secret: MumsQrSecret2024!
+  # 生产环境建议显式设置 MUMS_QR_SECRET；未设置时由首个实例生成并保存到 Redis，避免源码内置密钥。
+  secret: ${MUMS_QR_SECRET:}
+
+verification:
+  allowed-devices: ${MUMS_VERIFY_DEVICES:GATE01}
+  entry-early-minutes: ${MUMS_ENTRY_EARLY_MINUTES:30}
+  default-capacity: ${MUMS_DEFAULT_CAPACITY:1000}
 
 # JWT密钥: 生产环境必须通过环境变量 MUMS_JWT_SECRET 设置强随机密钥
 mums:

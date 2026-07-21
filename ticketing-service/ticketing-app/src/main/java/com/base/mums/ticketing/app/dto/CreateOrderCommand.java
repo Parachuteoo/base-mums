@@ -15,7 +15,6 @@ public class CreateOrderCommand {
     @NotNull(message = "时段ID不能为空")
     private Long slotId;
 
-    @NotNull(message = "用户ID不能为空")
     private Long userId;
 
     @NotEmpty(message = "订单明细不能为空")
@@ -23,10 +22,13 @@ public class CreateOrderCommand {
 
     private String remark;
 
+    private String couponCode;
+
     @Data
     public static class OrderItemLine {
         private String ticketType;
         private Integer quantity;
-        private java.math.BigDecimal unitPrice; // null=从ticket_price_config读取
+        /** 已废弃：服务端始终从 ticket_price_config 读取权威价格。 */
+        private java.math.BigDecimal unitPrice;
     }
 }

@@ -15,9 +15,10 @@ public interface PaymentOrderRepository {
 
     long countByUserId(Long userId);
 
-    List<PaymentOrder> findPage(String orderStatus, String startDate, String endDate, String keyword, Long pageNum, Long pageSize);
+    List<PaymentOrder> findPage(Long userId, String orderStatus, String startDate, String endDate,
+                                String keyword, Long pageNum, Long pageSize);
 
-    long countPage(String orderStatus, String startDate, String endDate, String keyword);
+    long countPage(Long userId, String orderStatus, String startDate, String endDate, String keyword);
 
     int updateStatus(Long id, String orderStatus);
 

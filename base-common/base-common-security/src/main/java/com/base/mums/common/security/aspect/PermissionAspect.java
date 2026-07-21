@@ -24,6 +24,11 @@ public class PermissionAspect {
             throw new ForbiddenException("未登录");
         }
 
+        List<String> roles = currentUser.getRoles();
+        if (roles != null && roles.contains("SUPER_ADMIN")) {
+            return;
+        }
+
         String required = requiresPermission.value();
         List<String> permissions = currentUser.getPermissions();
         if (permissions == null || !permissions.contains(required)) {
@@ -41,6 +46,9 @@ public class PermissionAspect {
 
         String required = requiresRole.value();
         List<String> roles = currentUser.getRoles();
+        if (roles != null && roles.contains("SUPER_ADMIN")) {
+            return;
+        }
         if (roles == null || !roles.contains(required)) {
             log.warn("User {} lacks role: {}", currentUser.getUsername(), required);
             throw new ForbiddenException("需要角色: " + required);

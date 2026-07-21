@@ -2,14 +2,20 @@ package com.base.mums.verification.infrastructure.gateway;
 
 import cn.hutool.crypto.digest.HMac;
 import cn.hutool.crypto.digest.HmacAlgorithm;
+import cn.hutool.crypto.digest.DigestUtil;
 import com.base.mums.verification.domain.gateway.QrCodeGateway;
 import org.redisson.api.RedissonClient;
 import org.redisson.client.codec.StringCodec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import lombok.extern.slf4j.Slf4j;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
 @Component
 public class QrCodeGatewayImpl implements QrCodeGateway {
 
@@ -17,9 +23,19 @@ public class QrCodeGatewayImpl implements QrCodeGateway {
     private final String secretKey;
 
     public QrCodeGatewayImpl(RedissonClient redissonClient,
-                              @Value("${qr.secret:MumsQrSecret2024!}") String secretKey) {
+                              @Value("${qr.secret:}") String configuredSecret) {
         this.redissonClient = redissonClient;
-        this.secretKey = secretKey;
+        this.secretKey = resolveSecret(configuredSecret);
+    }
+
+    private String resolveSecret(String configuredSecret) {
+        if (StringUtils.hasText(configuredSecret)) return configuredSecret;
+        var bucket = redissonClient.<String>getBucket("verification:qr:signing-secret", StringCodec.INSTANCE);
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        bucket.trySet(Base64.getEncoder().encodeToString(random));
+        log.warn("MUMS_QR_SECRET 未设置，当前使用 Redis 中自动生成的共享签名密钥");
+        return bucket.get();
     }
 
     @Override
@@ -40,8 +56,9 @@ public class QrCodeGatewayImpl implements QrCodeGateway {
             String ticketNo = parts[1];
             long timestamp = Long.parseLong(parts[2]);
 
-            // 30s 过期
-            if ((System.currentTimeMillis() / 1000) - timestamp > 30) {
+            // 30s 过期，同时拒绝明显来自未来的时间戳。
+            long ageSeconds = (System.currentTimeMillis() / 1000) - timestamp;
+            if (ageSeconds > 30 || ageSeconds < -5) {
                 return QrValidateResult.builder().valid(false).ticketNo(ticketNo).message("二维码已过期，请刷新").build();
             }
 
@@ -52,17 +69,17 @@ public class QrCodeGatewayImpl implements QrCodeGateway {
                 return QrValidateResult.builder().valid(false).ticketNo(ticketNo).message("二维码校验失败").build();
             }
 
-            // 防重放：同一个 ticket 的同一个 payload 只能验一次
-            String replayKey = "qr:used:" + ticketNo + ":" + timestamp;
-            if (redissonClient.getBucket(replayKey, StringCodec.INSTANCE).get() != null) {
-                return QrValidateResult.builder().valid(false).ticketNo(ticketNo).message("二维码已使用").build();
-            }
-            redissonClient.getBucket(replayKey, StringCodec.INSTANCE).set("1", 60, TimeUnit.SECONDS);
-
             return QrValidateResult.builder().valid(true).ticketNo(ticketNo).build();
         } catch (Exception e) {
             return QrValidateResult.builder().valid(false).message("二维码解析失败").build();
         }
+    }
+
+    @Override
+    public boolean claimPayload(String payload) {
+        String replayKey = "qr:used:" + DigestUtil.sha256Hex(payload);
+        return redissonClient.getBucket(replayKey, StringCodec.INSTANCE)
+                .trySet("1", 60, TimeUnit.SECONDS);
     }
 
     @Override

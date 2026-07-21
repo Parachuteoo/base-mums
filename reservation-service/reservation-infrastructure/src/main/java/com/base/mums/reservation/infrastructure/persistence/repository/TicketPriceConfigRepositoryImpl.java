@@ -3,11 +3,13 @@ package com.base.mums.reservation.infrastructure.persistence.repository;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.base.mums.reservation.domain.ticket.TicketPriceConfig;
 import com.base.mums.reservation.domain.ticket.TicketPriceConfigRepository;
+import com.base.mums.common.core.exception.BusinessException;
 import com.base.mums.reservation.infrastructure.persistence.converter.TicketPriceConfigConverter;
 import com.base.mums.reservation.infrastructure.persistence.mapper.TicketPriceConfigMapper;
 import com.base.mums.reservation.infrastructure.persistence.po.TicketPriceConfigPO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.dao.DuplicateKeyException;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +25,11 @@ public class TicketPriceConfigRepositoryImpl implements TicketPriceConfigReposit
     public TicketPriceConfig save(TicketPriceConfig config) {
         TicketPriceConfigPO po = converter.toPO(config);
         if (po.getId() == null) {
-            mapper.insert(po);
+            try {
+                mapper.insert(po);
+            } catch (DuplicateKeyException exception) {
+                throw new BusinessException(400, "该展览已配置此票种");
+            }
             po = mapper.selectById(po.getId());
         } else {
             mapper.updateById(po);

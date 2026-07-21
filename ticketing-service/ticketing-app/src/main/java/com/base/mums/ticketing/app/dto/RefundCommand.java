@@ -10,6 +10,8 @@ public class RefundCommand {
     @NotBlank(message = "订单号不能为空")
     private String orderNo;
     private List<Long> ticketIds;
+    @NotBlank(message = "请填写退款原因")
     private String refundReason;
+    private Long applicantId;
     private Long operatorId;
 }

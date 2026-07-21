@@ -10,7 +10,7 @@ import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpRequest;
@@ -28,18 +28,20 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
-
     private final JwtTokenProvider jwtTokenProvider;
     private final StringRedisTemplate stringRedisTemplate;
 
     private static final List<String> WHITELIST = List.of(
-            "/api/auth/login",
-            "/api/auth/refresh",
-            "/api/auth/logout",
-            "/api/exhibition/published",
-            "/api/timeslot/available",
-            "/api/verify/check",
-            "/api/verify/occupancy/**"
+            "/api/auth/login", "/api/auth/wechat/login", "/api/auth/refresh", "/api/auth/logout",
+            "/api/exhibition/published", "/api/timeslot/available",
+            "/api/coupon/flash-sales/active"
+    );
+
+    /** Public catalogue data used before a visitor signs in; write operations remain protected. */
+    private static final List<String> PUBLIC_GET_PATHS = List.of(
+            "/api/exhibition/*", "/api/ticket-price/exhibition/*",
+            "/api/guide", "/api/guide/*", "/api/guide-schedule/guide/*",
+            "/api/guide-review/guide/*", "/api/member/card-plans", "/api/coupon/templates"
     );
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
@@ -47,45 +49,33 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String path = exchange.getRequest().getURI().getPath();
-
-        // 白名单直接放行
-        if (isWhitelisted(path)) {
+        if (isWhitelisted(path, exchange.getRequest().getMethod())) {
             return chain.filter(exchange);
         }
 
-        // 提取Token
         String token = extractToken(exchange.getRequest());
         if (!StringUtils.hasText(token)) {
-            return unauthorizedResponse(exchange, "未提供Token");
+            return unauthorizedResponse(exchange, "未提供登录凭证");
         }
-
-        // 检查黑名单
         String blacklistKey = SecurityConstants.TOKEN_BLACKLIST_PREFIX + token;
         if (Boolean.TRUE.equals(stringRedisTemplate.hasKey(blacklistKey))) {
-            return unauthorizedResponse(exchange, "Token已注销");
+            return unauthorizedResponse(exchange, "登录凭证已注销");
         }
-
-        // 验证Token
         if (!jwtTokenProvider.validateToken(token)) {
-            return unauthorizedResponse(exchange, "Token无效或已过期");
+            return unauthorizedResponse(exchange, "登录凭证无效或已过期");
         }
-
-        // 只允许Access Token
         if (!SecurityConstants.TOKEN_TYPE_ACCESS.equals(jwtTokenProvider.getTokenType(token))) {
-            return unauthorizedResponse(exchange, "Token类型错误");
+            return unauthorizedResponse(exchange, "登录凭证类型错误");
         }
 
-        // 注入用户信息到请求头
         Long userId = jwtTokenProvider.getUserId(token);
         String username = jwtTokenProvider.getUsername(token);
         List<String> roles = jwtTokenProvider.getRoles(token);
-
         ServerHttpRequest modifiedRequest = exchange.getRequest().mutate()
                 .header(GlobalConstants.USER_ID_HEADER, String.valueOf(userId))
                 .header(GlobalConstants.USERNAME_HEADER, username)
                 .header(GlobalConstants.USER_ROLES_HEADER, String.join(",", roles))
                 .build();
-
         return chain.filter(exchange.mutate().request(modifiedRequest).build());
     }
 
@@ -94,8 +84,11 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         return -100;
     }
 
-    private boolean isWhitelisted(String path) {
-        return WHITELIST.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
+    private boolean isWhitelisted(String path, HttpMethod method) {
+        boolean alwaysPublic = WHITELIST.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
+        boolean publicRead = HttpMethod.GET.equals(method)
+                && PUBLIC_GET_PATHS.stream().anyMatch(pattern -> pathMatcher.match(pattern, path));
+        return alwaysPublic || publicRead;
     }
 
     private String extractToken(ServerHttpRequest request) {
@@ -110,7 +103,8 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-        String body = "{\"code\":401,\"message\":\"" + message + "\",\"timestamp\":" + System.currentTimeMillis() + "}";
+        String body = "{\"code\":401,\"message\":\"" + message + "\",\"timestamp\":"
+                + System.currentTimeMillis() + "}";
         DataBuffer buffer = response.bufferFactory().wrap(body.getBytes(StandardCharsets.UTF_8));
         return response.writeWith(Mono.just(buffer));
     }

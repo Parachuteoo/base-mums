@@ -42,6 +42,12 @@ public class TimeSlotController {
         return Result.ok(timeSlotService.getRemainingCapacity(id));
     }
 
+    /** 服务间调用：按 ID 查询完整时段，用于入馆时间校验。 */
+    @GetMapping("/internal/{id}")
+    public TimeSlotDTO internalDetail(@PathVariable Long id) {
+        return timeSlotService.findById(id);
+    }
+
     /** 创建时段 */
     @PostMapping
     @RequiresPermission("timeslot:add")

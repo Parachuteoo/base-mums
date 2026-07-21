@@ -78,6 +78,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<UserDTO> findByIds(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return userAssembler.toDTOList(userRepository.findByIds(ids.stream().distinct().toList()));
+    }
+
+    @Override
     public UserDTO create(UserCreateCommand cmd) {
         // Check duplicate username
         if (userRepository.existsByUsername(cmd.getUsername())) {
@@ -95,6 +104,7 @@ public class UserServiceImpl implements UserService {
     public UserDTO update(UserUpdateCommand cmd) {
         User existing = userRepository.findById(cmd.getId())
                 .orElseThrow(() -> new BusinessException(ResultCode.USER_NOT_FOUND));
+        rejectProtectedSuperAdmin(existing.getId());
 
         // Update only non-null fields
         if (cmd.getNickname() != null) {
@@ -105,6 +115,9 @@ public class UserServiceImpl implements UserService {
         }
         if (cmd.getPhone() != null) {
             existing.setPhone(cmd.getPhone());
+        }
+        if (cmd.getAvatar() != null) {
+            existing.setAvatar(cmd.getAvatar());
         }
         if (cmd.getStatus() != null) {
             existing.setStatus(cmd.getStatus());
@@ -118,27 +131,43 @@ public class UserServiceImpl implements UserService {
     public void delete(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ResultCode.USER_NOT_FOUND));
+        rejectProtectedSuperAdmin(user.getId());
         user.setStatus(0);
         userRepository.updateById(user);
     }
 
     @Override
     public void assignRoles(Long userId, List<Long> roleIds) {
-        // Verify user exists
         if (userRepository.findById(userId).isEmpty()) {
             throw new BusinessException(ResultCode.USER_NOT_FOUND);
         }
+        List<Role> existingRoles = roleRepository.findByUserId(userId);
+        if (existingRoles.stream().anyMatch(role -> "SUPER_ADMIN".equals(role.getRoleCode()))) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "超级管理员账号受系统保护，不允许变更岗位");
+        }
 
-        // Remove existing user-role associations
-        userRepository.removeUserRoles(userId);
-
-        // Assign new roles
-        if (roleIds != null && !roleIds.isEmpty()) {
-            for (Long roleId : roleIds) {
-                if (roleRepository.findById(roleId).isPresent()) {
-                    userRepository.addUserRole(userId, roleId);
+        List<Role> requestedRoles = new ArrayList<>();
+        if (roleIds != null) {
+            for (Long roleId : roleIds.stream().distinct().toList()) {
+                Role role = roleRepository.findById(roleId)
+                        .orElseThrow(() -> new BusinessException(ResultCode.ROLE_NOT_FOUND));
+                if (!"ADMIN".equals(role.getRoleCode())) {
+                    throw new BusinessException(ResultCode.BAD_REQUEST, "后台仅允许授予普通管理员岗位");
                 }
+                requestedRoles.add(role);
             }
+        }
+
+        List<Role> visitorRoles = existingRoles.stream()
+                .filter(role -> "VISITOR".equals(role.getRoleCode()))
+                .toList();
+
+        userRepository.removeUserRoles(userId);
+        for (Role visitorRole : visitorRoles) {
+            userRepository.addUserRole(userId, visitorRole.getId());
+        }
+        for (Role requestedRole : requestedRoles) {
+            userRepository.addUserRole(userId, requestedRole.getId());
         }
     }
 
@@ -153,7 +182,16 @@ public class UserServiceImpl implements UserService {
     public void resetPassword(Long userId, String newPassword) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException(ResultCode.USER_NOT_FOUND));
+        rejectProtectedSuperAdmin(user.getId());
         user.setPassword(authGateway.encryptPassword(newPassword));
         userRepository.updateById(user);
+    }
+
+    private void rejectProtectedSuperAdmin(Long userId) {
+        boolean protectedAccount = roleRepository.findByUserId(userId).stream()
+                .anyMatch(role -> "SUPER_ADMIN".equals(role.getRoleCode()));
+        if (protectedAccount) {
+            throw new BusinessException(ResultCode.FORBIDDEN, "超级管理员账号受系统保护，不允许修改");
+        }
     }
 }

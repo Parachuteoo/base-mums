@@ -18,5 +18,8 @@ public class RefundRecordPO extends BaseEntity {
     private String refundStatus;
     private String transactionId;
     private String refundTicketIds;
+    private Long applicantId;
     private Long operatorId;
+    private String reviewReason;
+    private java.time.LocalDateTime reviewTime;
 }

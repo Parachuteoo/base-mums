@@ -15,4 +15,7 @@ public class ReconciliationReportDTO {
     private BigDecimal totalAmount;
     private BigDecimal paidAmount;
     private BigDecimal refundedAmount;
+    private long totalRefunds;
+    private BigDecimal totalRefundAmount;
+    private BigDecimal netAmount;
 }

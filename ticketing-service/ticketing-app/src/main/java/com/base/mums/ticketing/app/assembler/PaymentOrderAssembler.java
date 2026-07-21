@@ -15,6 +15,7 @@ public interface PaymentOrderAssembler {
 
     @Mapping(target = "items", ignore = true)
     @Mapping(target = "tickets", ignore = true)
+    @Mapping(target = "refundRequests", ignore = true)
     OrderDTO toDTO(PaymentOrder order);
 
     List<OrderDTO> toDTOList(List<PaymentOrder> orders);

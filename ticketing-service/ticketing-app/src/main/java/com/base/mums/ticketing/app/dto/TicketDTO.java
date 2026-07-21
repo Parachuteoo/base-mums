@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 @Builder
 public class TicketDTO {
     private Long id;
+    private Long exhibitionId;
+    private Long slotId;
     private String ticketNo;
     private String ticketType;
     private BigDecimal price;

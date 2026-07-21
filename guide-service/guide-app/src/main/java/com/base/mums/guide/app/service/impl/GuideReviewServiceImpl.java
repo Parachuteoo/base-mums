@@ -41,6 +41,13 @@ public class GuideReviewServiceImpl implements GuideReviewService {
             throw new BusinessException(400, "只有已完成的预约才能评价");
         }
 
+        if (cmd.getUserId() == null || !cmd.getUserId().equals(appointment.getUserId())) {
+            throw new BusinessException(403, "无权评价该预约");
+        }
+        if (!cmd.getGuideId().equals(appointment.getGuideId())) {
+            throw new BusinessException(400, "讲解员与预约不匹配");
+        }
+
         // Check if already reviewed
         GuideReview existingReview = reviewRepository.findByAppointmentId(cmd.getAppointmentId());
         if (existingReview != null) {

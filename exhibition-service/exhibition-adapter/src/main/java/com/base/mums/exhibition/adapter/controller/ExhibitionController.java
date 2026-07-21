@@ -74,4 +74,11 @@ public class ExhibitionController {
     public Result<ExhibitionDTO> close(@PathVariable Long id) {
         return Result.ok(exhibitionService.close(id));
     }
+
+    /** 重新开放 */
+    @PostMapping("/{id}/reopen")
+    @RequiresPermission("exhibition:reopen")
+    public Result<ExhibitionDTO> reopen(@PathVariable Long id) {
+        return Result.ok(exhibitionService.reopen(id));
+    }
 }

@@ -16,4 +16,10 @@ public interface UserCouponRepository {
     int batchSave(List<UserCoupon> coupons);
 
     int updateStatus(Long id, String status);
+
+    int markUsedIfUnused(Long id, String orderNo, java.time.LocalDateTime usedTime);
+
+    int releaseIfUsedByOrder(Long id, String orderNo);
+
+    int rebindUser(Long sourceUserId, Long targetUserId);
 }

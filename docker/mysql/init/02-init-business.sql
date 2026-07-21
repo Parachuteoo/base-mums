@@ -65,6 +65,8 @@ CREATE TABLE `ticket_price_config` (
     `create_time`       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `update_time`       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `deleted`           TINYINT       NOT NULL DEFAULT 0,
+    `active_ticket_type` VARCHAR(32)  GENERATED ALWAYS AS (CASE WHEN `deleted` = 0 THEN `ticket_type` ELSE NULL END) STORED COMMENT '仅用于约束未删除票种唯一',
     PRIMARY KEY (`id`),
-    KEY `idx_exhibition_id` (`exhibition_id`)
+    KEY `idx_exhibition_id` (`exhibition_id`),
+    UNIQUE KEY `uk_exhibition_active_ticket_type` (`exhibition_id`, `active_ticket_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='票价配置表';

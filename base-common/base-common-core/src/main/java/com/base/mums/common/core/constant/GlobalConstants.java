@@ -1,5 +1,7 @@
 package com.base.mums.common.core.constant;
 
+import java.util.Set;
+
 /**
  * 全局常量
  */
@@ -37,4 +39,15 @@ public final class GlobalConstants {
 
     /** 超级管理员角色编码 */
     public static final String ADMIN_ROLE_CODE = "ADMIN";
+
+    /** 超级管理员角色编码 */
+    public static final String SUPER_ADMIN_ROLE_CODE = "SUPER_ADMIN";
+
+    /** 所有可以进入运营后台的管理岗位 */
+    public static final Set<String> BACKOFFICE_ROLE_CODES =
+            Set.of(SUPER_ADMIN_ROLE_CODE, ADMIN_ROLE_CODE);
+
+    public static boolean isBackofficeRole(String roleCode) {
+        return roleCode != null && BACKOFFICE_ROLE_CODES.contains(roleCode.trim());
+    }
 }

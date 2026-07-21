@@ -16,6 +16,10 @@ public class MemberPO extends BaseEntity {
     private String level;
     private int totalPoints;
     private int availablePoints;
+    private LocalDateTime joinTime;
     private String memberCardNo;
+    private String cardType;
+    private String cardStatus;
+    private LocalDateTime cardStartAt;
     private LocalDateTime cardExpireAt;
 }

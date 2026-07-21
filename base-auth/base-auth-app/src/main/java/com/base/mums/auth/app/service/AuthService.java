@@ -8,6 +8,8 @@ public interface AuthService {
 
     LoginResultDTO login(LoginCommand cmd);
 
+    LoginResultDTO wechatLogin(String openId);
+
     void logout(String token);
 
     LoginResultDTO refreshToken(TokenRefreshCommand cmd);

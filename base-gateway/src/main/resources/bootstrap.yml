@@ -12,10 +12,10 @@ spring:
         server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
         namespace: ${NACOS_NAMESPACE:mums-dev}
         group: DEFAULT_GROUP
-        enabled: false
+        enabled: true
       config:
         server-addr: ${NACOS_SERVER_ADDR:localhost:18848}
         namespace: ${NACOS_NAMESPACE:mums-dev}
         group: DEFAULT_GROUP
         file-extension: yaml
-        enabled: false
+        enabled: true

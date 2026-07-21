@@ -24,11 +24,17 @@ public class OccupancyGatewayImpl implements OccupancyGateway {
     }
 
     @Override
-    public int increment(Long exhibitionId, String venue) {
+    public int increment(Long exhibitionId, String venue, int maxCapacity) {
         String k = key(exhibitionId, venue);
-        long count = redissonClient.getAtomicLong(k).incrementAndGet();
-        redissonClient.getBucket(k, StringCodec.INSTANCE).expire(TTL_HOURS, TimeUnit.HOURS);
-        return (int) count;
+        var counter = redissonClient.getAtomicLong(k);
+        while (true) {
+            long current = counter.get();
+            if (current >= maxCapacity) return -1;
+            if (counter.compareAndSet(current, current + 1)) {
+                counter.expire(TTL_HOURS, TimeUnit.HOURS);
+                return (int) (current + 1);
+            }
+        }
     }
 
     @Override
@@ -45,14 +51,16 @@ public class OccupancyGatewayImpl implements OccupancyGateway {
     @Override
     public int getCurrent(Long exhibitionId, String venue) {
         String k = key(exhibitionId, venue);
-        long count = redissonClient.getAtomicLong(k).get();
+        var counter = redissonClient.getAtomicLong(k);
+        if (!counter.isExists()) return -1;
+        long count = counter.get();
         return (int) count;
     }
 
     @Override
     public void init(Long exhibitionId, String venue, int initialCount) {
         String k = key(exhibitionId, venue);
-        redissonClient.getAtomicLong(k).set(initialCount);
+        redissonClient.getAtomicLong(k).compareAndSet(0, initialCount);
         redissonClient.getBucket(k, StringCodec.INSTANCE).expire(TTL_HOURS, TimeUnit.HOURS);
         log.info("Occupancy initialized: exhibition={}, venue={}, count={}", exhibitionId, venue, initialCount);
     }

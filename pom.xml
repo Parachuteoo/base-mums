@@ -22,6 +22,8 @@
         <module>verification-service</module>
         <module>guide-service</module>
         <module>member-service</module>
+        <module>data-service</module>
+        <module>common-service</module>
     </modules>
 
     <parent>
@@ -52,6 +54,7 @@
         <mapstruct.version>1.5.5.Final</mapstruct.version>
         <knife4j.version>4.5.0</knife4j.version>
         <lombok.version>1.18.34</lombok.version>
+        <aliyun-oss.version>3.17.4</aliyun-oss.version>
 
         <!-- Plugin versions -->
         <maven-compiler-plugin.version>3.11.0</maven-compiler-plugin.version>
@@ -122,6 +125,12 @@
                 <groupId>cn.hutool</groupId>
                 <artifactId>hutool-all</artifactId>
                 <version>${hutool.version}</version>
+            </dependency>
+            <!-- Alibaba Cloud OSS -->
+            <dependency>
+                <groupId>com.aliyun.oss</groupId>
+                <artifactId>aliyun-sdk-oss</artifactId>
+                <version>${aliyun-oss.version}</version>
             </dependency>
             <!-- MapStruct -->
             <dependency>
@@ -259,6 +268,36 @@
             <dependency>
                 <groupId>com.base.mums</groupId>
                 <artifactId>member-app</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.base.mums</groupId>
+                <artifactId>data-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.base.mums</groupId>
+                <artifactId>data-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.base.mums</groupId>
+                <artifactId>data-app</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.base.mums</groupId>
+                <artifactId>common-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.base.mums</groupId>
+                <artifactId>common-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.base.mums</groupId>
+                <artifactId>common-app</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

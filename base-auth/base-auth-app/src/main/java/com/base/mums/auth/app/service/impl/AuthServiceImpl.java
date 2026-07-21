@@ -21,8 +21,15 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -75,7 +82,69 @@ public class AuthServiceImpl implements AuthService {
         // 5. On success: clear retry count
         stringRedisTemplate.delete(retryKey);
 
-        // 6. Get user roles and permission codes (needed for token generation)
+        return issueTokens(user);
+    }
+
+    @Override
+    @Transactional
+    public LoginResultDTO wechatLogin(String openId) {
+        if (!StringUtils.hasText(openId)) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "微信用户标识不能为空");
+        }
+
+        String username = buildWechatUsername(openId);
+        User user = userRepository.findByUsername(username)
+                .orElseGet(() -> createWechatUser(username));
+
+        if (!user.isActive()) {
+            throw new BusinessException(ResultCode.ACCOUNT_DISABLED);
+        }
+
+        Role visitorRole = roleRepository.findByRoleCode("VISITOR")
+                .orElseGet(this::createVisitorRole);
+        boolean hasVisitorRole = roleRepository.findByUserId(user.getId()).stream()
+                .anyMatch(role -> "VISITOR".equals(role.getRoleCode()));
+        if (!hasVisitorRole) {
+            userRepository.addUserRole(user.getId(), visitorRole.getId());
+        }
+
+        return issueTokens(user);
+    }
+
+    private User createWechatUser(String username) {
+        User user = User.builder()
+                .username(username)
+                .password(authGateway.encryptPassword(UUID.randomUUID().toString()))
+                .nickname("微信观众")
+                .status(1)
+                .deleted(0)
+                .build();
+        return userRepository.save(user);
+    }
+
+    private Role createVisitorRole() {
+        Role role = Role.builder()
+                .roleCode("VISITOR")
+                .roleName("观众")
+                .description("微信小程序观众")
+                .status(1)
+                .sortOrder(100)
+                .deleted(0)
+                .build();
+        return roleRepository.save(role);
+    }
+
+    private String buildWechatUsername(String openId) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(openId.getBytes(StandardCharsets.UTF_8));
+            return "wx_" + HexFormat.of().formatHex(digest, 0, 16);
+        } catch (NoSuchAlgorithmException exception) {
+            throw new IllegalStateException("SHA-256 is unavailable", exception);
+        }
+    }
+
+    private LoginResultDTO issueTokens(User user) {
         List<Role> roles = roleRepository.findByUserId(user.getId());
         List<String> roleCodes = roles.stream()
                 .map(Role::getRoleCode)
@@ -86,16 +155,13 @@ public class AuthServiceImpl implements AuthService {
                 .distinct()
                 .collect(Collectors.toList());
 
-        // 7. Generate tokens (access token embeds roles)
         String accessToken = authGateway.generateAccessToken(user.getId(), user.getUsername(), roleCodes);
         String refreshToken = authGateway.generateRefreshToken(user.getId());
         Long expiresIn = authGateway.getTokenRemainingTime(accessToken);
 
-        // 8. Cache roles and permissions
         authGateway.cacheUserRoles(user.getId(), roleCodes);
         authGateway.cacheUserPermissions(user.getId(), permissionCodes);
 
-        // 9. Build LoginResultDTO
         UserDTO userDTO = userAssembler.toDTO(user);
         userDTO.setRoleCodes(roleCodes);
 

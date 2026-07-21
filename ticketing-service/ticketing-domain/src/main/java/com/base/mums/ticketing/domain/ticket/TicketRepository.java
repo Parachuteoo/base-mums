@@ -23,6 +23,9 @@ public interface TicketRepository {
 
     int batchUpdateByVerifyStatus(List<String> ticketNos, String verifyStatus, String deviceId);
 
+    /** 仅当门票仍为 UNUSED 时完成核销，返回是否抢占成功。 */
+    boolean markVerifiedIfUnused(String ticketNo, String deviceId);
+
     /** 按订单查未核销的票 */
     List<Ticket> findUnusedByOrderId(Long orderId);
 }

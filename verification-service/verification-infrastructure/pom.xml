@@ -7,8 +7,6 @@
     <description>POs, Mappers, Repository implementations, QR code gateway, Occupancy gateway</description>
     <dependencies>
         <dependency><groupId>com.base.mums</groupId><artifactId>verification-domain</artifactId></dependency>
-        <dependency><groupId>com.base.mums</groupId><artifactId>ticketing-domain</artifactId></dependency>
-        <dependency><groupId>com.base.mums</groupId><artifactId>ticketing-infrastructure</artifactId></dependency>
         <dependency><groupId>com.base.mums</groupId><artifactId>base-common-core</artifactId></dependency>
         <dependency><groupId>com.base.mums</groupId><artifactId>base-common-security</artifactId></dependency>
         <dependency><groupId>com.baomidou</groupId><artifactId>mybatis-plus-spring-boot3-starter</artifactId></dependency>
@@ -17,6 +15,8 @@
         <dependency><groupId>org.mapstruct</groupId><artifactId>mapstruct</artifactId></dependency>
         <dependency><groupId>org.mapstruct</groupId><artifactId>mapstruct-processor</artifactId><scope>provided</scope></dependency>
         <dependency><groupId>org.projectlombok</groupId><artifactId>lombok</artifactId><optional>true</optional></dependency>
+        <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-openfeign</artifactId></dependency>
+        <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-loadbalancer</artifactId></dependency>
         <dependency><groupId>cn.hutool</groupId><artifactId>hutool-all</artifactId></dependency>
     </dependencies>
 </project>

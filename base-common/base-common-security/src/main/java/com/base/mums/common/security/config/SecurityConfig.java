@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -35,9 +36,19 @@ public class SecurityConfig {
                 })
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/wechat/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers("/api/exhibition/published", "/api/timeslot/available").permitAll()
-                        .requestMatchers("/api/verify/check", "/api/verify/occupancy/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/exhibition/*",
+                                "/api/ticket-price/exhibition/*",
+                                "/api/guide", "/api/guide/*",
+                                "/api/guide-schedule/guide/*",
+                                "/api/guide-review/guide/*",
+                                "/api/member/card-plans",
+                                "/api/coupon/templates").permitAll()
+                        .requestMatchers("/api/coupon/flash-sales/active").permitAll()
+                        .requestMatchers("/api/ticket/validate/**", "/api/ticket/verify/**",
+                                "/api/timeslot/internal/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/doc.html", "/webjars/**",
                                 "/swagger-ui/**", "/swagger-resources/**").permitAll()
                         .anyRequest().authenticated()

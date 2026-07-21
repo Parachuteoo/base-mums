@@ -1,32 +1,46 @@
 spring:
   cloud:
     gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
       routes:
         - id: base-auth
-          uri: http://localhost:8081
+          uri: lb://base-auth
           predicates:
             - Path=/api/auth/**, /api/admin/**
         - id: exhibition-service
-          uri: http://localhost:8082
+          uri: lb://exhibition-service
           predicates:
             - Path=/api/exhibition/**
         - id: reservation-service
-          uri: http://localhost:8083
+          uri: lb://reservation-service
           predicates:
             - Path=/api/timeslot/**, /api/ticket-price/**, /api/reservation/**
         - id: ticketing-service
-          uri: http://localhost:8084
+          uri: lb://ticketing-service
           predicates:
             - Path=/api/payment/**, /api/ticket/**
         - id: verification-service
-          uri: http://localhost:8085
+          uri: lb://verification-service
           predicates:
             - Path=/api/verify/**, /api/qrcode/**
         - id: guide-service
-          uri: http://localhost:8086
+          uri: lb://guide-service
           predicates:
             - Path=/api/guide/**, /api/guide-schedule/**, /api/guide-appointment/**, /api/guide-review/**
         - id: member-service
-          uri: http://localhost:8087
+          uri: lb://member-service
           predicates:
             - Path=/api/member/**, /api/coupon/**
+        - id: data-service
+          uri: lb://data-service
+          predicates:
+            - Path=/api/report/**, /api/dashboard/**
+        - id: common-service
+          uri: lb://common-service
+          predicates:
+            - Path=/api/file/**, /api/notification/**

@@ -17,7 +17,9 @@ public class PaymentOrderPO extends BaseEntity {
     private Long exhibitionId;
     private Long slotId;
     private BigDecimal totalAmount;
+    private BigDecimal discountAmount;
     private BigDecimal payAmount;
+    private String couponCode;
     private String orderStatus;
     private String paymentMethod;
     private String transactionId;

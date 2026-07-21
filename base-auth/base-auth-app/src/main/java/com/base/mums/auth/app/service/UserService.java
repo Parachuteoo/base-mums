@@ -15,6 +15,8 @@ public interface UserService {
 
     UserDTO findById(Long id);
 
+    List<UserDTO> findByIds(List<Long> ids);
+
     UserDTO create(UserCreateCommand cmd);
 
     UserDTO update(UserUpdateCommand cmd);

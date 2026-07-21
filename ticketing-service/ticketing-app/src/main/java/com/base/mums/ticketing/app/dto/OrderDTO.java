@@ -16,7 +16,9 @@ public class OrderDTO {
     private Long exhibitionId;
     private Long slotId;
     private BigDecimal totalAmount;
+    private BigDecimal discountAmount;
     private BigDecimal payAmount;
+    private String couponCode;
     private String orderStatus;
     private String paymentMethod;
     private String transactionId;
@@ -27,4 +29,5 @@ public class OrderDTO {
     private LocalDateTime createTime;
     private List<OrderItemDTO> items;
     private List<TicketDTO> tickets;
+    private List<RefundRequestDTO> refundRequests;
 }
