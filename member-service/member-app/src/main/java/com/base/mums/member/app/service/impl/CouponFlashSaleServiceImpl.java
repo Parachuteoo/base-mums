@@ -7,6 +7,7 @@ import com.base.mums.member.app.dto.CouponFlashSaleCreateCommand;
 import com.base.mums.member.app.dto.CouponFlashSaleDTO;
 import com.base.mums.member.app.service.CouponFlashSaleService;
 import com.base.mums.member.domain.coupon.CouponFlashSale;
+import com.base.mums.member.domain.coupon.CouponFlashSaleInventoryGateway;
 import com.base.mums.member.domain.coupon.CouponFlashSaleRecordRepository;
 import com.base.mums.member.domain.coupon.CouponFlashSaleRepository;
 import com.base.mums.member.domain.coupon.CouponTemplate;
@@ -14,8 +15,11 @@ import com.base.mums.member.domain.coupon.CouponTemplateRepository;
 import com.base.mums.member.domain.coupon.UserCoupon;
 import com.base.mums.member.domain.coupon.UserCouponRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -23,12 +27,14 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
 
     private final CouponFlashSaleRepository flashSaleRepository;
     private final CouponFlashSaleRecordRepository recordRepository;
+    private final CouponFlashSaleInventoryGateway inventoryGateway;
     private final CouponTemplateRepository templateRepository;
     private final UserCouponRepository userCouponRepository;
 
@@ -53,19 +59,30 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
     @Override
     @Transactional
     public CouponFlashSaleClaimDTO claim(Long flashSaleId, Long userId) {
-        LocalDateTime now = LocalDateTime.now();
-        CouponFlashSale flashSale = findFlashSale(flashSaleId);
-        String saleStatus = flashSale.resolveSaleStatus(now);
-        if (!CouponFlashSale.STATUS_ACTIVE.equals(saleStatus)) {
-            String message = switch (saleStatus) {
-                case CouponFlashSale.STATUS_UPCOMING -> "活动尚未开始";
-                case CouponFlashSale.STATUS_SOLD_OUT -> "优惠券已抢完";
-                default -> "活动已结束或未发布";
-            };
-            throw badRequest(message);
+        if (userId == null) {
+            throw badRequest("请先登录后再抢券");
         }
 
+        LocalDateTime now = LocalDateTime.now();
+        CouponFlashSaleInventoryGateway.ClaimResult redisResult =
+                inventoryGateway.claim(flashSaleId, userId);
+
+        // Redis 重启或 Key 过期后，以 MySQL 的剩余库存和领取记录重建快照。
+        if (redisResult.status() == CouponFlashSaleInventoryGateway.ClaimStatus.CACHE_MISS) {
+            CouponFlashSale snapshot = findFlashSale(flashSaleId);
+            inventoryGateway.synchronize(snapshot, recordRepository.findClaimedUserIds(flashSaleId));
+            redisResult = inventoryGateway.claim(flashSaleId, userId);
+        }
+        ensureRedisClaimSucceeded(redisResult);
+
+        // @Transactional 只能回滚 MySQL；事务最终未提交时显式补偿 Redis。
+        registerRedisCompensation(flashSaleId, userId);
+
+        CouponFlashSale flashSale = findFlashSale(flashSaleId);
+
         if (!recordRepository.reserve(flashSaleId, userId, now)) {
+            inventoryGateway.compensate(flashSaleId, userId);
+            inventoryGateway.evict(flashSaleId);
             throw badRequest("每人限领一张，请勿重复领取");
         }
         if (flashSaleRepository.decrementStock(flashSaleId, now) != 1) {
@@ -84,12 +101,11 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
                 .expireTime(expireTime)
                 .build());
         recordRepository.attachCoupon(flashSaleId, userId, coupon.getId());
-        CouponFlashSale updated = flashSaleRepository.findById(flashSaleId).orElse(flashSale);
         return CouponFlashSaleClaimDTO.builder()
                 .flashSaleId(flashSaleId)
                 .couponId(coupon.getId())
                 .couponCode(couponCode)
-                .remainingStock(updated.getRemainingStock())
+                .remainingStock(Math.max(0, redisResult.remainingStock()))
                 .expireTime(expireTime)
                 .build();
     }
@@ -100,6 +116,7 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
         validateCommand(command);
         requireUsableTemplate(command.getTemplateId());
         CouponFlashSale saved = flashSaleRepository.save(fromCommand(null, command, 0));
+        refreshCacheAfterCommit(saved);
         return toDTO(saved, LocalDateTime.now());
     }
 
@@ -119,6 +136,7 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
         if (flashSaleRepository.updateDraft(updated) != 1) {
             throw badRequest("活动状态或领取记录已经变化，请刷新后重试");
         }
+        evictCacheAfterCommit(flashSaleId);
         return toDTO(findFlashSale(flashSaleId), LocalDateTime.now());
     }
 
@@ -135,6 +153,7 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
         if (flashSaleRepository.deleteById(flashSaleId) != 1) {
             throw badRequest("秒杀活动删除失败，请刷新后重试");
         }
+        evictCacheAfterCommit(flashSaleId);
     }
 
     @Override
@@ -144,6 +163,10 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
             throw badRequest("活动状态只能为 0 或 1");
         }
         CouponFlashSale flashSale = findFlashSale(flashSaleId);
+        if (status == 0) {
+            // 先关闭 Redis 入口，避免数据库下架过程中继续受理抢券。
+            inventoryGateway.evict(flashSaleId);
+        }
         if (status == 1) {
             if (!flashSale.getEndTime().isAfter(LocalDateTime.now())) {
                 throw badRequest("活动已经结束，请修改活动时间后再发布");
@@ -157,6 +180,11 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
             throw badRequest("秒杀活动状态更新失败，请刷新后重试");
         }
         flashSale.setStatus(status);
+        if (status == 1) {
+            refreshCacheAfterCommit(flashSale);
+        } else {
+            evictCacheAfterCommit(flashSaleId);
+        }
         return toDTO(flashSale, LocalDateTime.now());
     }
 
@@ -213,6 +241,68 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
         return Math.max(0, flashSale.getTotalStock() - flashSale.getRemainingStock());
     }
 
+    private void ensureRedisClaimSucceeded(CouponFlashSaleInventoryGateway.ClaimResult result) {
+        if (result.isSuccess()) return;
+        String message = switch (result.status()) {
+            case SOLD_OUT -> "优惠券已抢完";
+            case DUPLICATE -> "每人限领一张，请勿重复领取";
+            case UPCOMING -> "活动尚未开始";
+            case ENDED -> "活动已结束";
+            case OFFLINE -> "活动尚未发布或已下架";
+            case CACHE_MISS -> "秒杀库存初始化失败，请稍后重试";
+            default -> "抢券失败，请稍后重试";
+        };
+        throw badRequest(message);
+    }
+
+    private void registerRedisCompensation(Long flashSaleId, Long userId) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            inventoryGateway.compensate(flashSaleId, userId);
+            throw new IllegalStateException("秒杀领取必须在事务中执行");
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status != STATUS_COMMITTED) {
+                    inventoryGateway.compensate(flashSaleId, userId);
+                }
+            }
+        });
+    }
+
+    private void refreshCacheAfterCommit(CouponFlashSale flashSale) {
+        runAfterCommit(() -> {
+            inventoryGateway.evict(flashSale.getId());
+            if (Integer.valueOf(1).equals(flashSale.getStatus())) {
+                inventoryGateway.synchronize(
+                        flashSale,
+                        recordRepository.findClaimedUserIds(flashSale.getId()));
+            }
+        });
+    }
+
+    private void evictCacheAfterCommit(Long flashSaleId) {
+        runAfterCommit(() -> inventoryGateway.evict(flashSaleId));
+    }
+
+    private void runAfterCommit(Runnable action) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            action.run();
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                try {
+                    action.run();
+                } catch (RuntimeException exception) {
+                    // 数据库已经提交，缓存失败时由下次 claim 的 CACHE_MISS 分支自动重建。
+                    log.error("秒杀 Redis 缓存同步失败，将在下次请求时重建", exception);
+                }
+            }
+        });
+    }
+
     private BusinessException badRequest(String message) {
         return new BusinessException(ResultCode.BAD_REQUEST.getCode(), message);
     }
@@ -226,6 +316,12 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
                 ? templateRepository.findByIdIncludingDeleted(flashSale.getTemplateId())
                 : templateRepository.findById(flashSale.getTemplateId())).orElse(null);
         if (template == null) return null;
+        int redisRemaining = redisRemainingOrFallback(flashSale);
+        int remainingStock = redisRemaining >= 0 ? redisRemaining : flashSale.getRemainingStock();
+        String saleStatus = flashSale.resolveSaleStatus(now);
+        if (CouponFlashSale.STATUS_ACTIVE.equals(saleStatus) && remainingStock <= 0) {
+            saleStatus = CouponFlashSale.STATUS_SOLD_OUT;
+        }
         return CouponFlashSaleDTO.builder()
                 .id(flashSale.getId())
                 .templateId(flashSale.getTemplateId())
@@ -233,10 +329,10 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
                 .startTime(flashSale.getStartTime())
                 .endTime(flashSale.getEndTime())
                 .totalStock(flashSale.getTotalStock())
-                .remainingStock(flashSale.getRemainingStock())
+                .remainingStock(remainingStock)
                 .perUserLimit(flashSale.getPerUserLimit())
                 .status(flashSale.getStatus())
-                .saleStatus(flashSale.resolveSaleStatus(now))
+                .saleStatus(saleStatus)
                 .serverTime(now)
                 .couponName(template.getCouponName())
                 .couponType(template.getCouponType())
@@ -246,5 +342,15 @@ public class CouponFlashSaleServiceImpl implements CouponFlashSaleService {
                 .pointsRequired(template.getPointsRequired())
                 .validDays(template.getValidDays())
                 .build();
+    }
+
+    private int redisRemainingOrFallback(CouponFlashSale flashSale) {
+        try {
+            return inventoryGateway.getRemaining(flashSale.getId());
+        } catch (RuntimeException exception) {
+            // 活动展示可以降级到 MySQL；真正抢券仍然要求 Redis 可用，避免流量击穿数据库。
+            log.warn("读取秒杀 Redis 库存失败，回退到 MySQL: activityId={}", flashSale.getId());
+            return flashSale.getRemainingStock();
+        }
     }
 }

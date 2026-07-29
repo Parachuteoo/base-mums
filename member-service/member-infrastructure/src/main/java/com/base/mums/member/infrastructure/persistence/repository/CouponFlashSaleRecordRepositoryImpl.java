@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -22,6 +23,11 @@ public class CouponFlashSaleRecordRepositoryImpl implements CouponFlashSaleRecor
     @Override
     public void attachCoupon(Long activityId, Long userId, Long userCouponId) {
         mapper.attachCoupon(activityId, userId, userCouponId);
+    }
+
+    @Override
+    public List<Long> findClaimedUserIds(Long activityId) {
+        return mapper.findClaimedUserIds(activityId);
     }
 
     @Override

@@ -9,7 +9,7 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @SpringBootApplication(scanBasePackages = "com.base.mums")
 @MapperScan("com.base.mums.**.mapper")
 @EnableDiscoveryClient
-@EnableFeignClients
+@EnableFeignClients(basePackages = "com.base.mums.ticketing.infrastructure.gateway")
 public class TicketingApplication {
     public static void main(String[] args) { SpringApplication.run(TicketingApplication.class, args); }
 }

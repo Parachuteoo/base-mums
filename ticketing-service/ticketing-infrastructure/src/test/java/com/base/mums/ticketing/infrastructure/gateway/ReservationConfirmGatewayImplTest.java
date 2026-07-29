@@ -1,65 +1,101 @@
 package com.base.mums.ticketing.infrastructure.gateway;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
+import com.base.mums.common.core.exception.BusinessException;
+import feign.RequestInterceptor;
+import feign.RequestTemplate;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.io.IOException;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Collection;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class ReservationConfirmGatewayImplTest {
 
     private static final String TOKEN = "Bearer regression-token";
 
-    private HttpServer server;
-    private ReservationConfirmGatewayImpl gateway;
-    private final List<String> receivedTokens = new ArrayList<>();
-
-    @BeforeEach
-    void setUp() throws IOException {
-        server = HttpServer.create(new InetSocketAddress(0), 0);
-        server.createContext("/api/reservation", this::handle);
-        server.start();
-        gateway = new ReservationConfirmGatewayImpl("http://localhost:" + server.getAddress().getPort());
-
-        MockHttpServletRequest request = new MockHttpServletRequest();
-        request.addHeader(HttpHeaders.AUTHORIZATION, TOKEN);
-        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
-    }
+    @Mock
+    private ReservationFeignClient reservationFeignClient;
 
     @AfterEach
     void tearDown() {
         RequestContextHolder.resetRequestAttributes();
-        server.stop(0);
     }
 
     @Test
-    void forwardsCurrentAuthorizationHeaderForEveryReservationMutation() {
+    void delegatesReservationToFeignUsingCamelCaseContract() {
+        ReservationConfirmGatewayImpl gateway = new ReservationConfirmGatewayImpl(reservationFeignClient);
+        when(reservationFeignClient.reserve(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new ReservationFeignClient.ApiResponse<>(
+                        200, "成功",
+                        new ReservationFeignClient.ReserveResult(true, 11L, 2, "预扣成功", 8),
+                        System.currentTimeMillis()));
+
         gateway.reserveReservation(11L, 22L, 2);
+
+        ArgumentCaptor<ReservationFeignClient.ReserveRequest> captor =
+                ArgumentCaptor.forClass(ReservationFeignClient.ReserveRequest.class);
+        verify(reservationFeignClient).reserve(captor.capture());
+        assertThat(captor.getValue().slotId()).isEqualTo(11L);
+        assertThat(captor.getValue().userId()).isEqualTo(22L);
+        assertThat(captor.getValue().quantity()).isEqualTo(2);
+    }
+
+    @Test
+    void translatesReservationBusinessFailure() {
+        ReservationConfirmGatewayImpl gateway = new ReservationConfirmGatewayImpl(reservationFeignClient);
+        when(reservationFeignClient.reserve(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new ReservationFeignClient.ApiResponse<>(
+                        400, "该时段余票不足", null, System.currentTimeMillis()));
+
+        assertThatThrownBy(() -> gateway.reserveReservation(11L, 22L, 2))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("该时段余票不足");
+    }
+
+    @Test
+    void delegatesConfirmAndCancelToFeign() {
+        ReservationConfirmGatewayImpl gateway = new ReservationConfirmGatewayImpl(reservationFeignClient);
+        when(reservationFeignClient.confirm(11L, 2))
+                .thenReturn(new ReservationFeignClient.ApiResponse<>(
+                        200, "成功", null, System.currentTimeMillis()));
+        when(reservationFeignClient.cancel(11L, 2))
+                .thenReturn(new ReservationFeignClient.ApiResponse<>(
+                        200, "成功",
+                        new ReservationFeignClient.ReserveResult(true, 11L, 2, "已取消", 10),
+                        System.currentTimeMillis()));
+
         gateway.confirmReservation(11L, 2);
         gateway.cancelReservation(11L, 2);
 
-        assertThat(receivedTokens).containsExactly(TOKEN, TOKEN, TOKEN);
+        verify(reservationFeignClient).confirm(11L, 2);
+        verify(reservationFeignClient).cancel(11L, 2);
     }
 
-    private void handle(HttpExchange exchange) throws IOException {
-        receivedTokens.add(exchange.getRequestHeaders().getFirst(HttpHeaders.AUTHORIZATION));
-        byte[] body = "{\"code\":200,\"success\":true,\"data\":{\"success\":true}}"
-                .getBytes(StandardCharsets.UTF_8);
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
-        exchange.sendResponseHeaders(200, body.length);
-        exchange.getResponseBody().write(body);
-        exchange.close();
+    @Test
+    void feignInterceptorForwardsCurrentAuthorizationHeader() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(HttpHeaders.AUTHORIZATION, TOKEN);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        RequestTemplate template = new RequestTemplate();
+        RequestInterceptor interceptor = new ReservationFeignConfiguration()
+                .reservationAuthorizationInterceptor();
+
+        interceptor.apply(template);
+
+        Collection<String> authorization = template.headers().get(HttpHeaders.AUTHORIZATION);
+        assertThat(authorization).containsExactly(TOKEN);
     }
 }

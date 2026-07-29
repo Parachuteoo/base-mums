@@ -16,7 +16,6 @@ import com.base.mums.auth.domain.user.User;
 import com.base.mums.auth.domain.user.UserRepository;
 import com.base.mums.common.core.exception.BusinessException;
 import com.base.mums.common.core.result.ResultCode;
-import com.base.mums.common.core.util.Assert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
