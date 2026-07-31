@@ -14,7 +14,10 @@ services:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./mysql/init:/docker-entrypoint-initdb.d
+      # Phase 5 分库后使用 split/（先建 9 个分库，再按库建表）。
+      # 注意：init/ 是旧单库脚本（全部写入 base_mums），仅首次初始化空数据卷时执行；
+      # 已有数据卷不受影响。migrations/ 为历史迁移脚本，需手动执行，不自动挂载。
+      - ./mysql/split:/docker-entrypoint-initdb.d
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
